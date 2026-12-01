@@ -650,9 +650,9 @@ export function ActionRow() {
       {view.switching ? (
         <div className="gate-row">
           <p className="gate-hint">点一张空床搬过去</p>
-          <button type="button" className="gate-cancel" onPointerDown={keepFocus} onClick={() => setSwitching(false)}>
+          <PillButton onPointerDown={keepFocus} onClick={() => setSwitching(false)}>
             取消
-          </button>
+          </PillButton>
         </div>
       ) : null}
 
@@ -681,9 +681,9 @@ export function ActionRow() {
           <button type="submit" className="action-primary" onPointerDown={keepFocus}>
             确定
           </button>
-          <button type="button" className="gate-cancel" aria-label="取消" onPointerDown={keepFocus} onClick={closeGate}>
+          <PillButton aria-label="取消" onPointerDown={keepFocus} onClick={closeGate}>
             取消
-          </button>
+          </PillButton>
         </form>
       ) : null}
     </>

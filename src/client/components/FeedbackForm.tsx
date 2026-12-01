@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { FEEDBACK_MAX_LEN } from '../../shared/constants';
-import { exitComposer } from '../focus';
+import { exitComposer, keepFocus } from '../focus';
 import { PRIVACY_PAGE_HREF, openPrivacyPage } from '../privacy-link';
 import { clearFeedbackError } from '../store';
 import { sendFeedback } from '../ws';
+import { PillButton } from './PillButton';
 import { PrimaryAction } from './PrimaryAction';
 
 /**
@@ -83,15 +84,9 @@ export function FeedbackForm({ error }: { error?: string }) {
         </p>
       )}
       <div className="feedback-actions">
-        <button
-          key="cancel"
-          type="button"
-          className="feedback-cancel"
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={exitComposer}
-        >
+        <PillButton key="cancel" onPointerDown={keepFocus} onClick={exitComposer}>
           取消
-        </button>
+        </PillButton>
         {/* 插槽面板里的按钮 `pointerdown` 里拦一下（`docs/design/50-slot-panel.md` §4）：
             别把焦点反馈框抢走，否则下一帧的焦点对账会赶在 `submit` 之前退场 */}
         <PrimaryAction

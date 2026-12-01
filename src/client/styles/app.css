@@ -353,16 +353,6 @@
     max-width: 120px;
   }
 
-  .gate-cancel {
-    min-width: 44px;
-    min-height: 44px;
-    color: var(--color-neutral-muted);
-    background-color: transparent;
-    font-family: var(--font-label);
-    font-size: var(--text-label);
-    border: 0;
-  }
-
   /* 换床提示行的那句话（门控行）：与顶部显示条同调（纯文字、不是按钮），剩余的宽度全吃掉 */
   .gate-hint {
     flex: 1 1 auto;
@@ -694,16 +684,6 @@
     gap: var(--spacing-sm);
   }
 
-  .feedback-cancel {
-    min-height: 44px;
-    padding: 0 var(--spacing-md);
-    color: var(--color-neutral-muted);
-    background-color: transparent;
-    font-family: var(--font-label);
-    font-size: var(--text-label);
-    border: 0;
-  }
-
   /* 表情切换键：并入 `.hud-action`（`PillButton`），只留 min-width 与行尾定位。
      `margin-inline-start: auto` 把它钉在行尾——与收起态的「发送」键同一个位置，两态不必重新找 */
   .emote-toggle {
@@ -794,8 +774,7 @@
   .input-field:focus-visible,
   .action-primary:focus-visible,
   .emote-item:focus-visible,
-  .hud-action:focus-visible,
-  .gate-cancel:focus-visible {
+  .hud-action:focus-visible {
     outline: 2px solid var(--color-neutral);
     outline-offset: 1px;
   }

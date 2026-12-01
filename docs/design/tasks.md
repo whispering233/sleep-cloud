@@ -12,22 +12,10 @@
 
 > **执行前提**：`node_modules` 与生成物 `src/client/styles/tokens.*` 必须存在；缺了先 `npm install`、`npm run tokens`（`typecheck` / `test` 依赖生成物）。
 
-### T04 三颗「取消」并入描边胶囊
-- **目标**：`GO` 行、换床提示行、反馈表单里的「取消」都是 44px 描边胶囊，与同屏其它可点控件同一套外观；`gate-cancel` / `feedback-cancel` 不再存在。
-- **改动范围**：`src/client/components/ActionRow.tsx`、`src/client/components/FeedbackForm.tsx`、`src/client/styles/app.css`（删两个类与焦点名单项）、`docs/ui/DESIGN.md`（`action-row` / `bed-switch-mode` 行若需微调）、`CHANGELOG.md`。不改交互语义。
-- **依赖**：无
-- **验收**：
-  1. 393 / 360 / 320 三档：`GO` 行（输入框 + 确定 + 取消）与换床提示行（提示 + 取消）单行、无横向滚动；反馈表单的「取消 / 发送反馈」同排右对齐。
-  2. 三颗都有 1px `claimed` 描边、`radius-full`、44px 触摸目标；Tab 到它们时焦点环可见。
-  3. 点击分别生效：`GO` 取消收起门控行、换床取消退出模式、反馈取消退场。
-  4. `grep -rn "gate-cancel\|feedback-cancel" src` 零命中。
-- **回滚**：`git revert <sha>`；无数据迁移
-- **参考**：`docs/ui/DESIGN.md` 的 `action-row` / `bed-switch-mode` 行、`docs/design/50-slot-panel.md` §4/§11、`docs/design/130-feedback.md` §2/§3/§10、`AGENTS.md` 硬纪律 26
-
 ### T05 令牌与冗余收尾
 - **目标**：`reading` 行高只有一个令牌来源；焦点名单不再漏项；三条空操作声明删除；DESIGN 组件 YAML 与实现一致；`PrimaryAction` 覆盖三处裸类名。
 - **改动范围**：`src/client/styles/app.css`（含 `@theme` 与 `app.css` 里那条「tokens.css 没导出 line-height」的过时注释）、`docs/ui/DESIGN.md`、`src/client/components/ActionRow.tsx`、`src/client/components/ChatPanel.tsx`。不改视觉（字重、色值、间距都不动）。
-- **依赖**：T04
+- **依赖**：无
 - **验收**：
   1. `@theme` 有 `--text-reading--line-height: 1.7`；`.type-text-body` 的 `line-height` 与段间距、`.lot-poem` / `.lot-reading` 全部吃它（段间距用 `calc(var(--text-reading--line-height) * 1em)`）；除 `@theme` 那一行外，`app.css` 的代码里不再有 `1.7` / `1.7em` 字面值（相关注释同步去掉「行高写死 1.7」）。
   2. `hud-menu-version` 的 `white-space`、`quick-phrase` 的 `width`、`emote-item` 的 `border-radius` 三条删除后，视觉不变（逐屏比对）。
