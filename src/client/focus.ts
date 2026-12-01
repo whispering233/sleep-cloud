@@ -32,6 +32,14 @@ export function blurFocusedEditable(): void {
 }
 
 /**
+ * 保住焦点：可点控件在 `pointerdown` 里取消默认行为（`docs/design/60-interaction-shell.md` §2）。
+ * 参数用结构类型，模块不必为一行 helper 引入 React 类型。
+ */
+export function keepFocus(event: { preventDefault(): void }): void {
+  event.preventDefault();
+}
+
+/**
  * 输入会话的**唯一出口**：幂等，且**不看 `document.activeElement` 是谁**——当前控件可能已经被卸载了
  * （表情行原地替换输入行），那时焦点早就不知去向。状态本身由 store 降级，收焦点只是顺手做的收尾。
  */

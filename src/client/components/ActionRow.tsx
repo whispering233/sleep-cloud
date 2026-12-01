@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { parseJumpTarget } from '../bed-jump';
 import { unlock as unlockAudio } from '../audio';
 import { DECOR_BLOCK_ORDER, blockLabel, decorOptionsOf } from '../decor';
-import { exitComposer } from '../focus';
+import { exitComposer, keepFocus } from '../focus';
 import { HAS_POPOVER } from '../popover';
 import { PRIVACY_PAGE_HREF, openPrivacyPage } from '../privacy-link';
 import { getState, openAbout, openFeedback, openGames, openLot, setComposer, setDecor, setSound, setSwitching, setWeather, showNotice } from '../store';
@@ -176,6 +176,9 @@ export function ActionRow() {
   const closeGate = (): void => {
     setGate('none');
     setDraft('');
+    // 补了 `pointerdown` 保焦点之后，门控输入框会被卸载而不发 `blur`（对账不会跑），
+    // 所以「离开输入上下文」必须显式说出来（`docs/design/60-interaction-shell.md` §2 / I14）
+    exitComposer();
   };
 
   /** 收浮层：有 Popover 时交给平台（其余开关路径也全归它）；降级路径自己关，并把焦点送回触发源
@@ -287,10 +290,13 @@ export function ActionRow() {
               className="hud-action hud-bed"
               // 可见文字只剩「号 + 方位」：393 宽下再写「床号」二字就多 28px，一行排不下（`action-row` 行）
               aria-label={`床号 ${view.bedNo}`}
+              onPointerDown={keepFocus}
               onClick={() => {
                 const me = getState().me;
                 if (me === undefined || me.state === 'roaming') sendHop();
                 focusMyBed();
+                // 导航离开输入上下文：显式退场（不靠「焦点被抢」，那会把点击一起吞掉）
+                exitComposer();
               }}
             >
               <span className="hud-numeric">{view.bedNo}</span>
@@ -307,6 +313,7 @@ export function ActionRow() {
               className="hud-action"
               aria-label="跳到指定床号"
               aria-expanded={gate === 'jump'}
+              onPointerDown={keepFocus}
               onClick={() => (gate === 'jump' ? closeGate() : setGate('jump'))}
             >
               GO
@@ -662,7 +669,7 @@ export function ActionRow() {
       {view.switching ? (
         <div className="gate-row">
           <p className="gate-hint">点一张空床搬过去</p>
-          <button type="button" className="gate-cancel" onClick={() => setSwitching(false)}>
+          <button type="button" className="gate-cancel" onPointerDown={keepFocus} onClick={() => setSwitching(false)}>
             取消
           </button>
         </div>
@@ -690,10 +697,10 @@ export function ActionRow() {
               if (event.key === 'Escape') closeGate();
             }}
           />
-          <button type="submit" className="action-primary">
+          <button type="submit" className="action-primary" onPointerDown={keepFocus}>
             确定
           </button>
-          <button type="button" className="gate-cancel" aria-label="取消" onClick={closeGate}>
+          <button type="button" className="gate-cancel" aria-label="取消" onPointerDown={keepFocus} onClick={closeGate}>
             取消
           </button>
         </form>

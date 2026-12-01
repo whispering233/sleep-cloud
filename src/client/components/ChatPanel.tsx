@@ -4,7 +4,7 @@ import type { PersonState } from '../../shared/protocol';
 import { CHAT_MAX_LEN } from '../../shared/constants';
 import { bubbleHintOf } from '../bubble-fit';
 import { EMOTE_SHORTCUTS } from '../emotes';
-import { exitComposer } from '../focus';
+import { exitComposer, keepFocus } from '../focus';
 import { clearSelection, getState, startReport, subscribe } from '../store';
 import type { ClientState } from '../store';
 import { sendChat, sendRise, sendSleep, sendWhisper } from '../ws';
@@ -146,6 +146,7 @@ export function ChatPanel() {
               type="button"
               className="whisper-target-clear"
               aria-label="取消私聊"
+              onPointerDown={keepFocus}
               onClick={() => clearSelection()}
             >
               ×
@@ -156,14 +157,26 @@ export function ChatPanel() {
         {/* 床上动作只在床上出现：不躺着的时候这些按钮没有对象，就不占位 */}
         {meState !== undefined && meState !== 'roaming' && (
           <div className="bed-actions">
-            <button type="button" className="action-primary" onClick={() => sendRise()}>
+            <button
+              type="button"
+              className="action-primary"
+              onPointerDown={keepFocus}
+              onClick={() => {
+                sendRise();
+                exitComposer();
+              }}
+            >
               起身
             </button>
             <button
               type="button"
               className="action-primary"
               disabled={meState === 'asleep'}
-              onClick={() => sendSleep()}
+              onPointerDown={keepFocus}
+              onClick={() => {
+                sendSleep();
+                exitComposer();
+              }}
             >
               睡了
             </button>

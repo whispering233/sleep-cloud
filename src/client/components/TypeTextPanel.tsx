@@ -1,14 +1,10 @@
 import { useLayoutEffect, useState } from 'react';
 
+import { keepFocus } from '../focus';
 import type { ReadProgress } from '../prefs';
 import { drawReadItem, ensureReadItem, replayRead } from '../store';
 import { paragraphsOf, poolSize, TYPE_TEXT_CATEGORIES } from '../type-texts';
 import type { TypeTextCategory, TypeTextItem } from '../type-texts';
-
-/** 插槽里的按钮一律在 `pointerdown` 里拦默认行为：插槽面板的红线（`docs/design/50-slot-panel.md` §7）。 */
-const keepFocus = (event: React.PointerEvent): void => {
-  event.preventDefault();
-};
 
 /**
  * 插槽面板的第二个内容：类型文本（`docs/design/50-slot-panel.md` §附）。

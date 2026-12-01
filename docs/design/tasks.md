@@ -24,8 +24,8 @@
 - **参考**：`docs/design/60-interaction-shell.md` §2 / I14 / §10.8、`AGENTS.md` 硬纪律 35
 
 ### T03 描边胶囊的单一实现
-- **目标**：描边胶囊只有一条 CSS 基底与一个 React 入口；20 处胶囊的宽高、描边、圆角、焦点环不变；齿轮与礼物两个浮层的锚点定位不变。
-- **改动范围**：`src/client/styles/app.css`、新增 `src/client/components/PillButton.tsx`、`src/client/components/{ActionRow,ChatPanel,ConnectionBanner,QuickPhrases,GamesOverlay,TypeTextPanel}.tsx`、`docs/ui/DESIGN.md`（`emote-panel` 行措辞）。`.hud-settings-button` 保留为 `anchor-name` 载体；`.action-primary` 与 `.emote-item` 不进本族。不改行为、不改几何数值。
+- **目标**：描边胶囊只有一条 CSS 基底与一个 React 入口；`hud-action` 家族的全部站点（约 21 处）宽高、描边、圆角、焦点环不变；齿轮与礼物两个浮层的锚点定位不变。
+- **改动范围**：`src/client/styles/app.css`、新增 `src/client/components/PillButton.tsx`、`src/client/components/{ActionRow,ChatPanel,ConnectionBanner,QuickPhrases,GamesOverlay,TypeTextPanel,LotOverlay}.tsx`、`docs/ui/DESIGN.md`（`emote-panel` 行措辞）。`.hud-settings-button` 保留为 `anchor-name` 载体；`.action-primary` 与 `.emote-item` 不进本族。不改行为、不改几何数值。
 - **依赖**：T02
 - **验收**：
   1. `.emote-toggle` / `.conn-banner-retry` / `.whisper-target-report` / `.whisper-target-clear` / `.hud-settings-button` 的规则里不再重复 `font-family` / `font-size` / `line-height` / `border` / `border-radius` 五项，只留各自差异（墨色、宽度、锚点、字号、间距）。
