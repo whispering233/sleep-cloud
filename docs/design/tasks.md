@@ -10,11 +10,6 @@
 
 ## 本轮
 
+> **暂无卡片。** 新增卡片按上面的规则切分；完成后立即从本文件删除。
+
 > **执行前提**：`node_modules` 与生成物 `src/client/styles/tokens.*` 必须存在；缺了先 `npm install`、`npm run tokens`（`typecheck` / `test` 依赖生成物）。
-
----
-
-## 暂不做
-
-- **游戏代码搬 `public/`**：游戏 chunk 已在 `/assets/` 下、缓存策略相同；途中的另一个动机（加游戏不用碰 TS）已由「文件夹即注册」解决。今天没有需求方。
-- `/audio/*` 搬进构建：已 immutable，搬过去缓存收益为零，只换来「删掉人工 `vN` 纪律」——理由与触发条件见 `backlog.md`。

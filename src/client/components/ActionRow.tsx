@@ -594,7 +594,7 @@ export function ActionRow() {
                           关于失眠云
                         </PillButton>
                       </div>
-                      <div className="hud-menu-version">v{APP_VERSION}</div>
+                      <div>v{APP_VERSION}</div>
                       {/* 隐私告知与入场层那一行同源（`70-privacy-risk.md` §8.1）：
                           静态页、零接口；新标签打开、被拦退回同标签（理由见 `../privacy-link.ts`） */}
                       <a

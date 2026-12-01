@@ -16,7 +16,6 @@ export function QuickPhrases({ onFill }: { onFill: (text: string) => void }) {
       {QUICK_PHRASES.map((phrase) => (
         <PillButton
           key={phrase}
-          className="quick-phrase"
           onPointerDown={keepFocus}
           onClick={() => onFill(phrase)}
         >
