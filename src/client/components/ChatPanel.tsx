@@ -10,6 +10,7 @@ import type { ClientState } from '../store';
 import { sendChat, sendRise, sendSleep, sendWhisper } from '../ws';
 import { ActionRow } from './ActionRow';
 import { ConnectionBanner } from './ConnectionBanner';
+import { PillButton } from './PillButton';
 import { PrimaryAction } from './PrimaryAction';
 import { QuickPhrases } from './QuickPhrases';
 import { FeedbackForm } from './FeedbackForm';
@@ -105,16 +106,15 @@ export function ChatPanel() {
   // **必须保住焦点**：一旦 `pointerdown` 把焦点抢走，下一帧的焦点对账就会退场，
   // 而两态的面板差五百多像素——用户点了却像没反应。
   const emoteToggle = (
-    <button
-      type="button"
+    <PillButton
       className="emote-toggle"
       aria-label="表情"
       aria-expanded={emoteOpen}
-      onPointerDown={(event) => event.preventDefault()}
+      onPointerDown={keepFocus}
       onClick={() => setEmoteOpen((open) => !open)}
     >
       😀
-    </button>
+    </PillButton>
   );
 
   return (
@@ -131,26 +131,25 @@ export function ChatPanel() {
           <div className="whisper-target">
             <span className="whisper-target-name">{`私聊 ${targetName}`}</span>
             <span className="whisper-target-divider" aria-hidden="true" />
-            <button
+            <PillButton
               key="report"
-              type="button"
               className="whisper-target-report"
               disabled={view.reported}
-              onPointerDown={(event) => event.preventDefault()}
+              onPointerDown={keepFocus}
               onClick={() => startReport(selectedId)}
             >
               {view.reported ? '已举报' : '举报'}
-            </button>
-            <button
+            </PillButton>
+            <PillButton
               key="clear"
-              type="button"
+              square
               className="whisper-target-clear"
               aria-label="取消私聊"
               onPointerDown={keepFocus}
               onClick={() => clearSelection()}
             >
               ×
-            </button>
+            </PillButton>
           </div>
         )}
 

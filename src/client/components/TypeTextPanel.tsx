@@ -5,6 +5,7 @@ import type { ReadProgress } from '../prefs';
 import { drawReadItem, ensureReadItem, replayRead } from '../store';
 import { paragraphsOf, poolSize, TYPE_TEXT_CATEGORIES } from '../type-texts';
 import type { TypeTextCategory, TypeTextItem } from '../type-texts';
+import { PillButton } from './PillButton';
 
 /**
  * 插槽面板的第二个内容：类型文本（`docs/design/50-slot-panel.md` §附）。
@@ -36,33 +37,43 @@ export function TypeTextPanel({ progress }: { progress: ReadProgress }) {
     if (next) setCurrent(next);
   };
 
+  /** 动作区（互斥）：有分类才能抽；池空时同一位置换成「再看一遍」。用 if 链而不是嵌套三元：
+      后者每加一个条件就多一层缩进（`docs/design/50-slot-panel.md` §附） */
+  const actions = (() => {
+    if (category === undefined) return null;
+    if (canDraw) {
+      return (
+        <PillButton square aria-label="随机一条" onPointerDown={keepFocus} onClick={draw}>
+          <svg
+            className="hud-icon-glyph"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          >
+            <path d="M16 10a6 6 0 1 1-2.2-4.65" />
+            <path d="M14.1 2.2l.3 3.3-3.3.3" />
+          </svg>
+        </PillButton>
+      );
+    }
+    return (
+      <PillButton onPointerDown={keepFocus} onClick={draw}>
+        再看一遍
+      </PillButton>
+    );
+  })();
+
   return (
-    <div className="type-text" role="group" aria-label={category?.label ?? '类型文本'}>
+    <fieldset className="type-text" aria-label={category?.label ?? '类型文本'}>
       <div className="type-text-body">
         {current
           ? paragraphsOf(current.text).map((paragraph, index) => <p key={index}>{paragraph}</p>)
           : null}
       </div>
-      <div className="type-text-actions">
-        {category === undefined ? null : canDraw ? (
-          <button
-            type="button"
-            className="hud-action type-text-random"
-            aria-label="随机一条"
-            onPointerDown={keepFocus}
-            onClick={draw}
-          >
-            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M16 10a6 6 0 1 1-2.2-4.65" />
-              <path d="M14.1 2.2l.3 3.3-3.3.3" />
-            </svg>
-          </button>
-        ) : (
-          <button type="button" className="hud-action" onPointerDown={keepFocus} onClick={draw}>
-            再看一遍
-          </button>
-        )}
-      </div>
-    </div>
+      <div className="type-text-actions">{actions}</div>
+    </fieldset>
   );
 }

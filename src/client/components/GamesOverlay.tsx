@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { resumeHall, suspendHall } from '../audio';
+import { keepFocus } from '../focus';
 import { back, depth, onPop, pushLevel, settle } from '../nav';
 import type { NavLevel } from '../nav';
 import { sendAct } from '../ws';
@@ -8,6 +9,7 @@ import { createGameHost } from '../games/host';
 import type { GameHost } from '../games/host';
 import { GAMES } from '../games/registry';
 import { closeGames, subscribe } from '../store';
+import { PillButton } from './PillButton';
 import { PrimaryAction } from './PrimaryAction';
 
 /**
@@ -116,10 +118,9 @@ export function GamesOverlay() {
             <li key={entry.id}>
               {/* 整行可点 = 描边胶囊（可点的才画成胶囊）。`pointerdown` 拦默认行为：
                   挂上游戏那一刻整页盖过来，聚焦触发的 `focusout` 对账会当场换位（硬纪律 35） */}
-              <button
-                type="button"
-                className="hud-action games-entry"
-                onPointerDown={(event) => event.preventDefault()}
+              <PillButton
+                className="games-entry"
+                onPointerDown={keepFocus}
                 onClick={(event) => {
                   entryRef.current = event.currentTarget;
                   hostRef.current?.show(entry);
@@ -130,7 +131,7 @@ export function GamesOverlay() {
                 <span>{entry.title}</span>
                 <span className="games-entry-blurb">{entry.blurb}</span>
                 {entry.base.w > entry.base.h ? <span className="games-entry-wide">横屏更好</span> : null}
-              </button>
+              </PillButton>
             </li>
           ))}
         </ul>

@@ -5,6 +5,7 @@ import { LOT_SIGNS, drawLotNo, localDateOf, lotOfDay } from '../lots';
 import type { LotSign } from '../lots';
 import { readLot, writeLot } from '../prefs';
 import { closeLot } from '../store';
+import { PillButton } from './PillButton';
 import { PrimaryAction } from './PrimaryAction';
 
 /** 页面的三个状态（`docs/design/110-lot.md` §2）：摇签只属于「今天这一次求签」，已求时直接出结果。 */
@@ -113,9 +114,7 @@ export function LotOverlay() {
             {/* 出口在 `idle` 与 `revealed` 都在，`shaking` 不显示（`docs/design/110-lot.md` §1）：
                 `idle` 的主动作是「求签」，出口是次要动作，所以用描边胶囊；`revealed` 里它是唯一动作，用实心主按钮。
                 `shaking` 只有 1.2 s，且点「求签」那一下已经写盘，露出出口会暗示「可以取消」 */}
-            <button type="button" className="hud-action" onClick={closeLot}>
-              收起来
-            </button>
+            <PillButton onClick={closeLot}>收起来</PillButton>
           </>
         ) : (
           <>

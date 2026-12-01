@@ -14,6 +14,7 @@ import { sendHop } from '../ws';
 import type { BedDirection } from '../world/rules';
 import { sameZoomMode, zoomOptions, zoomShortLabel } from '../zoom';
 import { useHudView } from './Hud';
+import { PillButton } from './PillButton';
 import { TextInput } from './TextInput';
 
 /** 离屏方位 → 字形（`docs/ui/DESIGN.md` 的 `action-row` 行）。 */
@@ -285,9 +286,8 @@ export function ActionRow() {
               睡着点一下就被叫醒（`docs/design/00-master-design.md` 的「导航」）。快照还没到（`me` 为
               `undefined`）按走动处理，照旧发 `hop` */}
           {view.bedNo !== undefined ? (
-            <button
-              type="button"
-              className="hud-action hud-bed"
+            <PillButton
+              className="hud-bed"
               // 可见文字只剩「号 + 方位」：393 宽下再写「床号」二字就多 28px，一行排不下（`action-row` 行）
               aria-label={`床号 ${view.bedNo}`}
               onPointerDown={keepFocus}
@@ -303,21 +303,19 @@ export function ActionRow() {
               {view.bedDirection !== undefined ? (
                 <span aria-hidden="true">{DIRECTION_ARROW[view.bedDirection]}</span>
               ) : null}
-            </button>
+            </PillButton>
           ) : null}
           {/* 可见文案是 `GO`，屏读念中文（`aria-label`）：两个字母念出来没有意义。
               换床模式里不显示：`GO` 是「跳过去看」（`hop`），换床是「搬过去」（`lie`），摆在一起必混 */}
           {view.switching ? null : (
-            <button
-              type="button"
-              className="hud-action"
+            <PillButton
               aria-label="跳到指定床号"
               aria-expanded={gate === 'jump'}
               onPointerDown={keepFocus}
               onClick={() => (gate === 'jump' ? closeGate() : setGate('jump'))}
             >
               GO
-            </button>
+            </PillButton>
           )}
           {/* 缩放不在这两行里：单指入口与档位选择都搬进了齿轮浮层的二级（`zoom-picker`），
               档位状态常驻显示在顶部 HUD，四个杂项入口搬进礼物托盘——右端因此只剩两颗 44px 胶囊 */}
@@ -328,29 +326,26 @@ export function ActionRow() {
             举报态也必须有出口：超额被静默丢弃时服务端不回执，没有「收起」就回不到大厅 */}
         <div className="hud-settings">
           {view.composer !== 'idle' ? (
-            <button
+            <PillButton
               // **必须有 `key`**：不加时 React 会把这颗按钮原地复用成齿轮（同一个 `<button>` 只换属性），
               // 而点击的「激活行为」（`popovertarget` 开浮层）在事件处理器之后才跑——于是按一下「收起」
               // 会顺手弹出设置浮层（实测）。换个 `key` 让它们是两个节点，激活行为无处可落。
               key="collapse"
-              type="button"
-              className="hud-action"
               aria-label="收起输入"
               // 拦掉 `pointerdown` 默认行为：否则它一聚焦就触发 `focusout` 对账，面板在这一帧就换位
-              onPointerDown={(event) => event.preventDefault()}
+              onPointerDown={keepFocus}
               onClick={() => exitComposer()}
             >
               收起
-            </button>
+            </PillButton>
           ) : (
             <>
               {/* 礼物：托盘的开源（`docs/ui/DESIGN.md` 的 `gift-tray` 行）。写法与齿轮对称——它自己
                   **不加** `pointerdown` 拦截，因为「打开浮层」是它唯一的动作。
                   独立 `key`：免得被 React 在原地复用成另一颗按钮，让激活行为（`popovertarget`）落到旧的节点上 */}
-              <button
+              <PillButton
+                square
                 key="gift"
-                type="button"
-                className="hud-action hud-icon"
                 aria-label="更多入口"
                 ref={giftRef}
                 {...giftMenuProps}
@@ -372,11 +367,11 @@ export function ActionRow() {
                   <path d="M12 7.1C10.6 5.3 9.4 4 8.6 3.4c-1.2-.9-2.5.1-2.2 1.6.3 1.6 2.4 2.1 3.6 2.1H12" />
                   <path d="M12 7.1c1.4-1.8 2.6-3.1 3.4-3.7 1.2-.9 2.5.1 2.2 1.6-.3 1.6-2.4 2.1-3.6 2.1H12" />
                 </svg>
-              </button>
+              </PillButton>
               {/* 齿轮：菜单的开关（两条路径的差别全写在 `gearMenuProps` 里） */}
-              <button
+              <PillButton
+                square
                 key="gear"
-                type="button"
                 className="hud-settings-button"
                 aria-label="设置"
                 ref={gearRef}
@@ -385,7 +380,7 @@ export function ActionRow() {
                 {/* 内联 SVG 而不是 `⚙` 字形：Android / Windows 常把字形回落成彩色 emoji，
                     与单色夜调不是一回事（`docs/ui/DESIGN.md` 的 `hud-action` 行） */}
                 <svg
-                  className="hud-settings-icon"
+                  className="hud-icon-glyph"
                   viewBox="0 0 20 20"
                   fill="none"
                   stroke="currentColor"
@@ -397,7 +392,7 @@ export function ActionRow() {
                   <path d="M18.09 8.13L18.09 11.87L15.17 13.23L17.04 14.4L14.4 17.04L11.37 15.94L11.87 18.09L8.13 18.09L6.77 15.17L5.6 17.04L2.96 14.4L4.06 11.37L1.91 11.87L1.91 8.13L4.83 6.77L2.96 5.6L5.6 2.96L8.63 4.06L8.13 1.91L11.87 1.91L13.23 4.83L14.4 2.96L17.04 5.6L15.94 8.63Z" />
                   <circle cx="10" cy="10" r="2.6" />
                 </svg>
-              </button>
+              </PillButton>
 
               {/* 菜单：有 Popover 时 `popover="auto"`——顶层渲染、light-dismiss、焦点管理全部由平台给，
                   所以没有遮罩、也没有手写的开关状态（`docs/design/60-interaction-shell.md` §4）。位置锚在齿轮上（CSS）。
@@ -414,31 +409,29 @@ export function ActionRow() {
                     // 点一档立即生效、**不关浮层**（可以连续比）；「返回」回根。选中项仍是实心 + ✓
                     <div className="hud-menu-group">
                       {zoomOptions().map((option) => (
-                        <button
+                        <PillButton
                           key={zoomShortLabel(option)}
-                          type="button"
                           className={
                             sameZoomMode(option, view.zoomMode)
-                              ? 'hud-action hud-menu-action menu-option-selected'
-                              : 'hud-action hud-menu-action'
+                              ? 'hud-menu-action menu-option-selected'
+                              : 'hud-menu-action'
                           }
-                          aria-pressed={sameZoomMode(option, view.zoomMode)}
-                          onPointerDown={(event) => event.preventDefault()}
+                          pressed={sameZoomMode(option, view.zoomMode)}
+                          onPointerDown={keepFocus}
                           onClick={() => setZoomMode(option)}
                         >
                           {sameZoomMode(option, view.zoomMode) ? '✓ ' : ''}
                           {zoomShortLabel(option)}
-                        </button>
+                        </PillButton>
                       ))}
                       {/* 返回根：与上面五个档位同一套外观（都是 44px 胶囊），不另造一种「次级按钮」 */}
-                      <button
-                        type="button"
-                        className="hud-action hud-menu-action"
-                        onPointerDown={(event) => event.preventDefault()}
+                      <PillButton
+                        className="hud-menu-action"
+                        onPointerDown={keepFocus}
                         onClick={() => setMenuView('root')}
                       >
                         返回
-                      </button>
+                      </PillButton>
                     </div>
                   ) : menuView === 'decor' ? (
                     // 装饰（`decor-picker`，`docs/design/80-reserve-decor.md` §4.3）：**每块单选 + 「无装饰」**。
@@ -451,33 +444,31 @@ export function ActionRow() {
                           {decorOptionsOf(block).map((option) => {
                             const selected = view.decor[block] === option.id;
                             return (
-                              <button
+                              <PillButton
                                 key={option.id}
-                                type="button"
                                 className={
                                   selected
-                                    ? 'hud-action hud-menu-action menu-option-selected'
-                                    : 'hud-action hud-menu-action'
+                                    ? 'hud-menu-action menu-option-selected'
+                                    : 'hud-menu-action'
                                 }
-                                aria-pressed={selected}
-                                onPointerDown={(event) => event.preventDefault()}
+                                pressed={selected}
+                                onPointerDown={keepFocus}
                                 onClick={() => setDecor(block, option.id)}
                               >
                                 {selected ? `✓ ${option.label}` : option.label}
-                              </button>
+                              </PillButton>
                             );
                           })}
                         </div>
                       ))}
                       {/* 返回根：与候选同一套外观（都是 44px 胶囊） */}
-                      <button
-                        type="button"
-                        className="hud-action hud-menu-action"
-                        onPointerDown={(event) => event.preventDefault()}
+                      <PillButton
+                        className="hud-menu-action"
+                        onPointerDown={keepFocus}
                         onClick={() => setMenuView('root')}
                       >
                         返回
-                      </button>
+                      </PillButton>
                     </div>
                   ) : menuView === 'weather' ? (
                     // 天气（`weather-picker`，`docs/design/config.md` §4）：三项**单选**，与缩放那一套同形
@@ -487,37 +478,34 @@ export function ActionRow() {
                       {weatherOptionsOf().map((option) => {
                         const selected = view.weather === option.id;
                         return (
-                          <button
+                          <PillButton
                             key={option.id}
-                            type="button"
                             className={
-                              selected ? 'hud-action hud-menu-action menu-option-selected' : 'hud-action hud-menu-action'
+                              selected ? 'hud-menu-action menu-option-selected' : 'hud-menu-action'
                             }
-                            aria-pressed={selected}
-                            onPointerDown={(event) => event.preventDefault()}
+                            pressed={selected}
+                            onPointerDown={keepFocus}
                             onClick={() => setWeather(option.id)}
                           >
                             {selected ? `✓ ${option.label}` : option.label}
-                          </button>
+                          </PillButton>
                         );
                       })}
                       {/* 返回根：与上面三项同一套外观（都是 44px 胶囊） */}
-                      <button
-                        type="button"
-                        className="hud-action hud-menu-action"
-                        onPointerDown={(event) => event.preventDefault()}
+                      <PillButton
+                        className="hud-menu-action"
+                        onPointerDown={keepFocus}
                         onClick={() => setMenuView('root')}
                       >
                         返回
-                      </button>
+                      </PillButton>
                     </div>
                   ) : (
                     <>
                       <div className="hud-menu-group">
-                        <button
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          aria-pressed={view.switching}
+                        <PillButton
+                          className="hud-menu-action"
+                          pressed={view.switching}
                           onClick={() => {
                             setSwitching(!view.switching);
                             // 选择即完成：菜单自己收起
@@ -526,49 +514,45 @@ export function ActionRow() {
                           }}
                         >
                           {view.switching ? '取消换床' : '更换床位'}
-                        </button>
+                        </PillButton>
                         {/* 缩放：进二级（`docs/ui/DESIGN.md` 的 `zoom-picker` 行）。文案带当前档位——
                             它是动作行那颗胶囊搬走之后，这一页里唯一说「现在锁在哪一档」的地方 */}
-                        <button
+                        <PillButton
                           key="zoom"
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          onPointerDown={(event) => event.preventDefault()}
+                          className="hud-menu-action"
+                          onPointerDown={keepFocus}
                           onClick={() => setMenuView('zoom')}
                         >
                           缩放 · {zoomShortLabel(view.zoomMode)}
-                        </button>
+                        </PillButton>
                         {/* 装饰：同样进二级（`decor-picker`），同样**不关浮层**。root 只写「装饰」：
                             选没选在世界里本来就看得见（猫在不在、火燃不燃），这里不必再说一遍 */}
-                        <button
+                        <PillButton
                           key="decor"
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          onPointerDown={(event) => event.preventDefault()}
+                          className="hud-menu-action"
+                          onPointerDown={keepFocus}
                           onClick={() => setMenuView('decor')}
                         >
                           装饰
-                        </button>
+                        </PillButton>
                         {/* 天气：进二级（`weather-picker`，`docs/ui/DESIGN.md`）。文案带当前天气——它是天气那一段里
                             唯一说「现在下什么」的地方。与缩放、装饰同形：点它**不关浮层**、只换这一块内容，
                             所以它是**导航项**，不带 `aria-pressed`（每项真开关在二级里） */}
-                        <button
+                        <PillButton
                           key="weather"
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          onPointerDown={(event) => event.preventDefault()}
+                          className="hud-menu-action"
+                          onPointerDown={keepFocus}
                           onClick={() => setMenuView('weather')}
                         >
                           天气 · {weatherLabel(view.weather)}
-                        </button>
+                        </PillButton>
                         {/* 雨声开关：与天气各自独立（无雨也能只听雨、雨天也能静音）。文案 = 当前状态。
                             点它同样不关浮层；同样需要独立 `key` + `pointerdown` 拦默认行为 */}
-                        <button
+                        <PillButton
                           key="sound"
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          aria-pressed={view.sound}
-                          onPointerDown={(event) => event.preventDefault()}
+                          className="hud-menu-action"
+                          pressed={view.sound}
+                          onPointerDown={keepFocus}
                           onClick={() => {
                             // 解锁必须在 **click 同步路径** 里：store 的 effect 已在手势之外，那里建的
                             // `AudioContext` 在 Safari 会永久停在 `suspended`（静音开关是后开的常态路径）
@@ -577,15 +561,14 @@ export function ActionRow() {
                           }}
                         >
                           {soundLabel(view.sound)}
-                        </button>
+                        </PillButton>
                         {/* 「反馈与建议」：进 `feedback` 会话，插槽面板换成反馈表单
                             （`docs/design/50-slot-panel.md` §附）。点它关浮层。
                             独立 `key` + `pointerdown` 拦默认行为：与「关于失眠云」那颗同理 */}
-                        <button
+                        <PillButton
                           key="feedback"
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          onPointerDown={(event) => event.preventDefault()}
+                          className="hud-menu-action"
+                          onPointerDown={keepFocus}
                           onClick={() => {
                             closeMenu('gear');
                             // 等浮层关完再进 feedback：`hidePopover()` 的焦点归还会在提交之后
@@ -594,22 +577,21 @@ export function ActionRow() {
                           }}
                         >
                           反馈与建议
-                        </button>
+                        </PillButton>
                         {/* 「关于失眠云」：手动入口（`docs/design/90-about-panel.md` §1），与自动那一次共用面板。
                             点它关浮层并打开面板——手动路径没有勾选框（`source` 决定）。
                             独立 `key` + `pointerdown` 拦默认行为：与天气那颗同理 */}
-                        <button
+                        <PillButton
                           key="about"
-                          type="button"
-                          className="hud-action hud-menu-action"
-                          onPointerDown={(event) => event.preventDefault()}
+                          className="hud-menu-action"
+                          onPointerDown={keepFocus}
                           onClick={() => {
                             closeMenu('gear');
                             openAbout('manual');
                           }}
                         >
                           关于失眠云
-                        </button>
+                        </PillButton>
                       </div>
                       <div className="hud-menu-version">v{APP_VERSION}</div>
                       {/* 隐私告知与入场层那一行同源（`70-privacy-risk.md` §8.1）：
@@ -640,11 +622,10 @@ export function ActionRow() {
                 >
                   <div className="hud-menu-group">
                     {ICON_ENTRIES.map((entry) => (
-                      <button
+                      <PillButton
                         key={entry.key}
-                        type="button"
-                        className="hud-action hud-menu-action"
-                        onPointerDown={(event) => event.preventDefault()}
+                        className="hud-menu-action"
+                        onPointerDown={keepFocus}
                         onClick={() => {
                           // 一次点按 = 一次事务：四颗都先关托盘，再执行各自的动作
                           closeMenu('gift');
@@ -653,7 +634,7 @@ export function ActionRow() {
                       >
                         {entry.icon}
                         <span>{entry.label}</span>
-                      </button>
+                      </PillButton>
                     ))}
                   </div>
                 </div>

@@ -146,8 +146,9 @@
     letter-spacing: var(--tracking-numeric);
   }
 
-  /* 动作行里的按钮外观：描边胶囊，与 `.emote-toggle` 同规格——项目里「这是个按钮」的既有答案，
-     沿用而不发明第二套。底透明：衬在面板的 `secondary` 上，不写第二层底色。
+  /* 动作行里的按钮外观：描边胶囊——项目里「这是个按钮」的既有答案，沿用而不发明第二套。
+     `PillButton` 是它的唯一 React 入口（`src/client/components/PillButton.tsx`）。
+     底透明：衬在面板的 `secondary` 上，不写第二层底色。
      描边仍用 `claimed`：`claimed` 压在 `secondary` 上是 **3.57:1**（压在 `primary` 上 3.12），
      已经满足 WCAG 1.4.11 对非文本控件 3:1 的下限——搬进面板不需要换墨色。
      高 44px 是触击尺寸（`touch-target-min`） */
@@ -188,8 +189,8 @@
     margin-inline-start: auto;
   }
 
-  /* 礼物胶囊：44×44 正方形（只有图标，不让胶囊自己变宽），
-     图标吃  `neutral`（主入口，比齿轮高一档）；画法与齿轮同一套：`currentColor` 描边、20×20 绘制区 */
+  /* 44×44 方胶囊（礼物 / 齿轮 / 阅读随机 / 清私聊）：`PillButton` 的 `square` 加这一条，
+     与 `.hud-action` 的描边胶囊叠出「正方形」。床号走 `.hud-bed`（它要横排两个 span） */
   .hud-icon {
     width: 44px;
     min-width: 44px;
@@ -215,25 +216,11 @@
     white-space: nowrap;
   }
 
-  /* 齿轮按钮：与 `.hud-action` 同一套描边胶囊外观，但里面只有一个图标，所以是 44×44 的正方形。
-     图标颜色吃 `neutral-muted`（齿轮是次要入口，与 `GO` 的 `neutral` 拉开一档）。
-     `anchor-name` 是浮层唯一的定位来源（`docs/ui/DESIGN.md` 的 `hud-menu` 行） */
+  /* 齿轮按钮：`PillButton` 的 `square`（`.hud-action` + `.hud-icon`）已经给出 44×44 与描边胶囊，
+     这里只留锚点与次要墨色。`anchor-name` 是浮层唯一的定位来源（`docs/ui/DESIGN.md` 的 `hud-menu` 行） */
   .hud-settings-button {
     anchor-name: --hud-settings-gear;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    display: grid;
-    place-items: center;
     color: var(--color-neutral-muted);
-    background-color: transparent;
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-full);
-  }
-
-  .hud-settings-icon {
-    width: 20px;
-    height: 20px;
   }
 
   /* 齿轮浮层与礼物托盘：有 Popover 时是 `popover`（顶层渲染、light-dismiss、`Esc` 全部由平台给，
@@ -467,6 +454,10 @@
     gap: var(--spacing-sm);
     height: 100%;
     padding: var(--spacing-md);
+    /* `<fieldset>` 的 UA 默认值（描边 / 外边距 / min-content 宽度）必须清掉，否则与原来的 `<div role="group">` 不同形 */
+    border: 0;
+    margin: 0;
+    min-inline-size: 0;
   }
 
   .type-text-body {
@@ -500,19 +491,8 @@
     justify-content: flex-end;
   }
 
-  /* 「随机」只有图标，所以也是 44×44 正方形；图标吃 `currentColor`，与胶囊的墨色同源 */
-  .type-text-random {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-  }
-
-  .type-text-random svg {
-    width: 20px;
-    height: 20px;
-  }
+  /* 类型文本的两个动作按钮都走 `PillButton`：随机是 `square`（`.hud-icon`），
+     图标吃 `.hud-icon-glyph`；这里不再需要自己的尺寸块 */
 
   /* 排版归网格：空闲在第 3 行（贴底），打字态挪到第 2 行（插槽面板接在下面） */
   .chat-panel {
@@ -586,14 +566,11 @@
 
   .conn-banner-retry {
     min-width: 44px;
-    min-height: 44px;
+    /* 与旧实现同宽：这颗是文字按钮，旧规则没有水平 padding（并入 `.hud-action` 会多出 24px） */
+    padding: 0;
     margin-inline-start: auto;
     color: var(--color-alert);
     background-color: var(--color-secondary);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-full);
   }
 
   /* 私聊目标行：选中某个人后出现在输入行上方（目标离开时选中已被清掉）。
@@ -630,19 +607,10 @@
     background-color: var(--color-claimed);
   }
 
-  /* 举报按钮：与 `.hud-action` 同一套描边胶囊外观（项目里「这是个按钮」的既有答案）。
+  /* 举报按钮：并入 `.hud-action`（`PillButton`），只留它吃掉剩余宽度与禁用态。
      回过执后 disabled 置灰成「已举报」 */
   .whisper-target-report {
     flex: 1 1 0;
-    min-height: 44px;
-    padding: 0 var(--spacing-md);
-    color: var(--color-neutral);
-    background-color: transparent;
-    font-family: var(--font-label);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-full);
   }
 
   .whisper-target-report:disabled {
@@ -650,18 +618,12 @@
     opacity: 0.6;
   }
 
-  /* 清除选中：44×44 圆胶囊（`radius-full` 在 44px 见方上被夹成 22px = 圆），同 `.hud-settings-button`。
+  /* 清除选中：`PillButton` 的 `square`（`.hud-action` + `.hud-icon`）给出 44×44 圆胶囊；
      × 字形吃 `title` 档：13px 的字在 44px 的框里显得空 */
   .whisper-target-clear {
-    width: 44px;
-    height: 44px;
     margin-inline-start: auto;
-    padding: 0;
     color: var(--color-neutral-muted);
-    background-color: transparent;
     font-size: var(--text-title);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-full);
   }
 
   /* 举报表单（插槽面板的第三个内容源，`docs/design/50-slot-panel.md` §4）：
@@ -742,20 +704,11 @@
     border: 0;
   }
 
-  /* 表情切换键：与 `.hud-action` 同一套描边胶囊外观（项目里「这是个按钮」的既有答案）。
+  /* 表情切换键：并入 `.hud-action`（`PillButton`），只留 min-width 与行尾定位。
      `margin-inline-start: auto` 把它钉在行尾——与收起态的「发送」键同一个位置，两态不必重新找 */
   .emote-toggle {
     min-width: 44px;
-    min-height: 44px;
     margin-inline-start: auto;
-    padding: 0 var(--spacing-md);
-    color: var(--color-neutral);
-    background-color: transparent;
-    font-family: var(--font-label);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-full);
   }
 
   /* 5 个 emoji：纯字形、无描边无底色——靠**形状**跟切换键分开，不靠字形。
@@ -840,14 +793,9 @@
 
   .input-field:focus-visible,
   .action-primary:focus-visible,
-  .emote-toggle:focus-visible,
   .emote-item:focus-visible,
-  .conn-banner-retry:focus-visible,
   .hud-action:focus-visible,
-  .hud-settings-button:focus-visible,
-  .gate-cancel:focus-visible,
-  .whisper-target-clear:focus-visible,
-  .whisper-target-report:focus-visible {
+  .gate-cancel:focus-visible {
     outline: 2px solid var(--color-neutral);
     outline-offset: 1px;
   }

@@ -10,35 +10,12 @@
 
 ## 本轮
 
-> **执行前提**：当前工作树没有 `node_modules`；先 `npm install`，再 `npm run tokens`（`typecheck` / `test` 依赖生成物）。
-
-### T02 非空闲态按钮保焦点与显式退场
-- **目标**：打字 / 举报 / 反馈态下点动作按钮，动作生效且面板不在手指底下换位；导航、跳床、起身、睡觉之后回到空闲态，取消私聊与取消换床保持原态。
-- **改动范围**：`src/client/focus.ts`（导出 `keepFocus`）、`src/client/components/ActionRow.tsx`、`src/client/components/ChatPanel.tsx`、`src/client/components/TypeTextPanel.tsx`（删本地 helper 改引）、`CHANGELOG.md`。不改 CSS、不改 `composer` 状态机。
-- **依赖**：无
-- **验收**：
-  1. 在 `typing` 态逐颗点 8 处：床号、`GO` 开、`GO` 确定、`GO` 取消、起身、睡了、私聊 `×`、取消换床。每次动作都生效；整次手势里面板不换位。
-  2. 床号、`GO` 确定、`GO` 取消、起身、睡了这五处结束后 `data-composer="idle"` 且面板回底部；`GO` 开、`×`、取消换床这三处仍是 `typing`。
-  3. `npm test` 与 `npm run typecheck` 全绿；`TypeTextPanel.tsx` 不再有本地 `keepFocus` 定义。
-- **回滚**：`git revert <sha>`；无数据迁移
-- **参考**：`docs/design/60-interaction-shell.md` §2 / I14 / §10.8、`AGENTS.md` 硬纪律 35
-
-### T03 描边胶囊的单一实现
-- **目标**：描边胶囊只有一条 CSS 基底与一个 React 入口；`hud-action` 家族的全部站点（约 21 处）宽高、描边、圆角、焦点环不变；齿轮与礼物两个浮层的锚点定位不变。
-- **改动范围**：`src/client/styles/app.css`、新增 `src/client/components/PillButton.tsx`、`src/client/components/{ActionRow,ChatPanel,ConnectionBanner,QuickPhrases,GamesOverlay,TypeTextPanel,LotOverlay}.tsx`、`docs/ui/DESIGN.md`（`emote-panel` 行措辞）。`.hud-settings-button` 保留为 `anchor-name` 载体；`.action-primary` 与 `.emote-item` 不进本族。不改行为、不改几何数值。
-- **依赖**：T02
-- **验收**：
-  1. `.emote-toggle` / `.conn-banner-retry` / `.whisper-target-report` / `.whisper-target-clear` / `.hud-settings-button` 的规则里不再重复 `font-family` / `font-size` / `line-height` / `border` / `border-radius` 五项，只留各自差异（墨色、宽度、锚点、字号、间距）。
-  2. 393 / 360 / 320 三档逐颗目视：`GO`、收起、床号、礼物、齿轮、菜单 11 项、托盘 4 项、快捷用语、游戏列表、随机阅读、举报、`×`、连接重试、`emoji` 切换——宽高、描边、圆角、焦点环与改前一致（允许 ≤1px 的 letter-spacing 变化）；床号胶囊仍横排。
-  3. 齿轮浮层与礼物托盘仍锚在动作行右端；没有 anchor 支持时的固定位置兜底不变。
-  4. `npm test` / `npm run typecheck` 全绿。
-- **回滚**：`git revert <sha>`；无数据迁移
-- **参考**：`docs/ui/DESIGN.md` 的 `hud-action` / `action-row` / `gift-tray` / `hud-menu` 行、`docs/design/60-interaction-shell.md` §4
+> **执行前提**：`node_modules` 与生成物 `src/client/styles/tokens.*` 必须存在；缺了先 `npm install`、`npm run tokens`（`typecheck` / `test` 依赖生成物）。
 
 ### T04 三颗「取消」并入描边胶囊
 - **目标**：`GO` 行、换床提示行、反馈表单里的「取消」都是 44px 描边胶囊，与同屏其它可点控件同一套外观；`gate-cancel` / `feedback-cancel` 不再存在。
 - **改动范围**：`src/client/components/ActionRow.tsx`、`src/client/components/FeedbackForm.tsx`、`src/client/styles/app.css`（删两个类与焦点名单项）、`docs/ui/DESIGN.md`（`action-row` / `bed-switch-mode` 行若需微调）、`CHANGELOG.md`。不改交互语义。
-- **依赖**：T03
+- **依赖**：无
 - **验收**：
   1. 393 / 360 / 320 三档：`GO` 行（输入框 + 确定 + 取消）与换床提示行（提示 + 取消）单行、无横向滚动；反馈表单的「取消 / 发送反馈」同排右对齐。
   2. 三颗都有 1px `claimed` 描边、`radius-full`、44px 触摸目标；Tab 到它们时焦点环可见。

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CONNECT_BANNER_DELAY_MS, connBannerOf } from '../conn-banner';
 import { getState, subscribe } from '../store';
 import { retryNow } from '../ws';
+import { PillButton } from './PillButton';
 
 /**
  * 断连的常驻提示条（`docs/ui/DESIGN.md` 的 `conn-banner`）：占 `chat-panel` 的**第一个子元素**位置
@@ -54,9 +55,9 @@ export function ConnectionBanner() {
     <div className="conn-banner" role="status" aria-live="polite">
       <span>{banner.text}</span>
       {banner.retry ? (
-        <button type="button" className="conn-banner-retry" onClick={() => retryNow()}>
+        <PillButton className="conn-banner-retry" onClick={() => retryNow()}>
           尝试连接
-        </button>
+        </PillButton>
       ) : null}
     </div>
   );

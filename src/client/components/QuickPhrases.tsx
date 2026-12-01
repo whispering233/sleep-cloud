@@ -1,4 +1,6 @@
+import { keepFocus } from '../focus';
 import { QUICK_PHRASES } from '../quick-phrases';
+import { PillButton } from './PillButton';
 
 /**
  * 快捷用语列表 = 插槽面板的首个内容（`docs/design/50-slot-panel.md` §6、§附）：**两列网格**、每条 44px，
@@ -12,15 +14,14 @@ export function QuickPhrases({ onFill }: { onFill: (text: string) => void }) {
   return (
     <div className="quick-phrases">
       {QUICK_PHRASES.map((phrase) => (
-        <button
+        <PillButton
           key={phrase}
-          type="button"
-          className="hud-action quick-phrase"
-          onPointerDown={(event) => event.preventDefault()}
+          className="quick-phrase"
+          onPointerDown={keepFocus}
           onClick={() => onFill(phrase)}
         >
           {phrase}
-        </button>
+        </PillButton>
       ))}
     </div>
   );
