@@ -33,7 +33,7 @@ report ──focusin──▶ report（不降级：事由框换焦点不该把�
 feedback ──focusin──▶ feedback（不降级：同 report，否则会卸载表单、丢掉已写的字）
 reading ──focusin──▶ typing（点了输入框就该能打字，文本让位）
 report ──5003 回执 / 收起键 / 点面板空白 / 取消选中──▶ idle
-feedback ──5004 回执 / 收起键 / 点面板空白──▶ idle
+feedback ──5004 回执 / 收起键 / 取消 / 点面板空白──▶ idle
 reading ──收起键 / 点面板空白──▶ idle
 typing / report / reading / feedback ──断线 / 焦点对账失败──▶ idle
 ```
@@ -50,6 +50,7 @@ typing / report / reading / feedback ──断线 / 焦点对账失败──▶ 
   - **`reading` 是唯一例外**：它里面**没有任何可编辑控件**（见 `50-slot-panel.md` §附），这条对账没有可对的东西，收到 `lost-focus` 保持原态。不豁免就会出现「面板只活 1 帧」：从礼物托盘进 `reading`，`hidePopover()` 先把焦点还给礼物那颗，而它随右端整组被换成「收起」而卸载 → `focusout` → 对账把它当成退场。
 - **`composer !== 'idle'` 必须有常驻可见出口**：空闲态动作行**右端那一组两颗（礼物 / 齿轮）整体换成一颗 44px「收起」胶囊**，点它 = `exitComposer()`（typing 与 report 都一样）；左端（床号 / `GO`）不受影响。所以打字态里礼物与齿轮**一起不可达**，开着的托盘也跟着关。**不能**把「点面板空白」当唯一出口——隐性出口在出错时等于没有出口。
   两处实现细节是实测踩出来的：① 胶囊在 `pointerdown` 里 `preventDefault()`（否则它一聚焦就触发对账、面板当场换位）；② 胶囊与它替换掉的右端那一组**必须带各自的 `key`**（React 会原地复用同一颗 `<button>`，而点击的「激活行为」（`popovertarget` 开浮层）在事件处理器之后才跑，于是按「收起」会顺手弹出设置浮层）。
+- **非空闲态里的可点控件必须保住焦点**：任何会改变布局的按钮在 `pointerdown` 里 `preventDefault()`（统一走 `src/client/focus.ts` 的 `keepFocus`），否则一聚焦就触发对账、面板在手指底下换位。**动作会离开输入上下文时还要显式 `exitComposer()`**：床号胶囊（导航）、`GO` 确定（跳床）、`GO` 的取消 / 收起门控行、起身、睡了——补了 `preventDefault` 之后它们不再靠「焦点被抢」隐式退场（被卸载的焦点元素不发 `blur`，对账不会跑）。只是改面板内容的（取消私聊 `×`、取消换床）留在打字态。
 - **断线**（连接态转 `offline`）也走 `exitComposer()`：那一刻没有可发的东西，界面必须先把世界还给人。
 
 **纯逻辑**：`composerReducer(state, event)` 是 DOM-free 纯函数（`composer.ts` 里**只有**它，唯一的写入路径在 store 的 `setComposer`，唯一的出口 `exitComposer()` 在 `focus.ts`——它要顺手收焦点，而 store 不该碰 DOM），单测穷举事件序列（见 §7 的 L1）。
@@ -131,6 +132,7 @@ typing / report / reading / feedback ──断线 / 焦点对账失败──▶ 
 | I11 | 无 Popover API（Chromium 100）时进厅不崩，齿轮菜单靠手写开关走完开 / `Esc` 关 / 换床；能力判断只在 `src/client/popover.ts`（手工删三个 popover 方法复验） |
 | I12 | 整屏页期间不产生帧（`game.loop.running === false`）；恢复首帧 delta 不超过一帧目标，且画面直接是「当下」。视口尺寸变化引起的绘制缓冲重建不算（那也不画新帧） |
 | I13 | `coversWorld` 的真值表穷举全绿，且**每个用 `.entry-overlay` 的组件都在它的判据里**（两份单测：`tests/covered.test.ts`）；新增整屏页而不同步 `coversWorld` 时测试必红 |
+| I14 | 非空闲态里，点「床号 / `GO` 确定 / `GO` 取消（收起门控行）/ 起身 / 睡了」后回到 `idle`；点「取消私聊 `×` / 取消换床」保持原态。两者都在 `pointerdown` 里取消默认行为，整次手势期间面板不换位 |
 
 ## 7. 测试分层
 
@@ -177,6 +179,7 @@ typing / report / reading / feedback ──断线 / 焦点对账失败──▶ 
 | 5 | 在 `typing` 态从画布起手 tap → 有 `walk`；从面板起手 tap → 没有 `walk`（开发者工具里点，或看 `?debug=1` 的上行日志） |
 | 6 | `GO` 床号输入聚焦后 `data-composer="typing"` 同样成立（同一个状态机） |
 | 7 | `npm test` 里 `world-handle` 两条：世界层**晚于**请求才注册时仍拿到暂停态；界面层每次请求都转发（**去重在世界层**，那道守卫要 L3 才验得到） |
+| 8 | 手机视口下 `typing` 态逐颗点：床号、`GO` 开、`GO` 确定、`GO` 取消、起身、睡了、`×`、取消换床——动作全部生效且面板不换位；其中床号、`GO` 确定、`GO` 取消、起身、睡了这五处结束后 `data-composer="idle"`，`GO` 开、`×`、取消换床这三处仍是 `typing` |
 
 ### 只能在真机 / 模拟器得结论
 
