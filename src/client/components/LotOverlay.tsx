@@ -110,6 +110,12 @@ export function LotOverlay() {
           <>
             <p className="lot-hint">一天一次，静下心来</p>
             <PrimaryAction onClick={draw}>求签</PrimaryAction>
+            {/* 出口在 `idle` 与 `revealed` 都在，`shaking` 不显示（`docs/design/110-lot.md` §1）：
+                `idle` 的主动作是「求签」，出口是次要动作，所以用描边胶囊；`revealed` 里它是唯一动作，用实心主按钮。
+                `shaking` 只有 1.2 s，且点「求签」那一下已经写盘，露出出口会暗示「可以取消」 */}
+            <button type="button" className="hud-action" onClick={closeLot}>
+              收起来
+            </button>
           </>
         ) : (
           <>
@@ -131,7 +137,8 @@ export function LotOverlay() {
               <p className="lot-good">宜 · {sign.good}</p>
             </div>
 
-            {/* 小字与出口只在 `revealed` 出现：摇签中露出来会让“签文还没出、按钮已经在等” */}
+            {/* 小字只在 `revealed` 出现；出口在 `idle`（描边胶囊）与 `revealed`（实心主按钮）都在，
+                `shaking` 不显示——摇签中露出来等于「签文还没出、按钮已经在等」 */}
             {phase === 'revealed' ? (
               <>
                 <p className="lot-hint">今日已求 · 明天再来</p>

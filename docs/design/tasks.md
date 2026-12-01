@@ -12,17 +12,6 @@
 
 > **执行前提**：当前工作树没有 `node_modules`；先 `npm install`，再 `npm run tokens`（`typecheck` / `test` 依赖生成物）。
 
-### T01 求签页未求签时的可见出口
-- **目标**：当天还没求签时打开求签页，首屏就有一条可见出口；点它回大厅且不消耗当天那次抽签。`shaking` 期间不显示出口，`revealed` 保持实心主按钮。
-- **改动范围**：`src/client/components/LotOverlay.tsx`、`src/client/styles/app.css`（只改 `lot-overlay` 那条注释）、`CHANGELOG.md`；`docs/design/110-lot.md` 与 `docs/ui/DESIGN.md` 已在本轮文档提交中改好。不改状态机、`lots.ts`、协议。
-- **依赖**：无
-- **验收**：
-  1. 393×852、当天未求：首屏同时看到实心「求签」与 44px 描边胶囊「收起来」；点「收起来」回大厅，`sc.lot` 没有写入今天日期。
-  2. 点「求签」后的 1.2 s 内看不到「收起来」；动画结束或点任意处进入 `revealed` 后，出口是实心主按钮。
-  3. `Esc` 在 `idle` / `shaking` / `revealed` 三态都能关页；`idle` 打开时不抢焦点（保持现状），`revealed` 仍把焦点给主按钮。
-- **回滚**：`git revert <sha>`；无数据迁移
-- **参考**：`docs/design/110-lot.md` §1/§2/§10、`docs/ui/DESIGN.md` 的 `lot-panel` 行
-
 ### T02 非空闲态按钮保焦点与显式退场
 - **目标**：打字 / 举报 / 反馈态下点动作按钮，动作生效且面板不在手指底下换位；导航、跳床、起身、睡觉之后回到空闲态，取消私聊与取消换床保持原态。
 - **改动范围**：`src/client/focus.ts`（导出 `keepFocus`）、`src/client/components/ActionRow.tsx`、`src/client/components/ChatPanel.tsx`、`src/client/components/TypeTextPanel.tsx`（删本地 helper 改引）、`CHANGELOG.md`。不改 CSS、不改 `composer` 状态机。
