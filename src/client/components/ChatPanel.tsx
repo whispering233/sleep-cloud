@@ -117,6 +117,15 @@ export function ChatPanel() {
     </PillButton>
   );
 
+  /** 插槽面板的内容（互斥：反馈表单 > 举报表单 > 类型文本 > 快捷用语）。用 if 链而不是嵌套三元：
+      后者在 JSX 里每加一个内容源就多一层缩进（`docs/design/50-slot-panel.md` §4） */
+  const slotContent = (() => {
+    if (view.composer === 'feedback') return <FeedbackForm error={view.feedbackError} />;
+    if (view.composer === 'report') return <ReportForm toId={view.reportTo} />;
+    if (view.composer === 'reading') return <TypeTextPanel progress={view.readProgress} />;
+    return <QuickPhrases onFill={setDraft} />;
+  })();
+
   return (
     <>
       <section ref={panelRef} className="chat-panel" aria-label="聊天与操作">
@@ -156,9 +165,8 @@ export function ChatPanel() {
         {/* 床上动作只在床上出现：不躺着的时候这些按钮没有对象，就不占位 */}
         {meState !== undefined && meState !== 'roaming' && (
           <div className="bed-actions">
-            <button
+            <PrimaryAction
               type="button"
-              className="action-primary"
               onPointerDown={keepFocus}
               onClick={() => {
                 sendRise();
@@ -166,10 +174,9 @@ export function ChatPanel() {
               }}
             >
               起身
-            </button>
-            <button
+            </PrimaryAction>
+            <PrimaryAction
               type="button"
-              className="action-primary"
               disabled={meState === 'asleep'}
               onPointerDown={keepFocus}
               onClick={() => {
@@ -178,7 +185,7 @@ export function ChatPanel() {
               }}
             >
               睡了
-            </button>
+            </PrimaryAction>
           </div>
         )}
 
@@ -194,8 +201,8 @@ export function ChatPanel() {
           onSubmit={(event) => {
             event.preventDefault();
             if (!draft.trim()) return; // 空消息由服务端兜底 4003，这里只是不发
-            if (selectedId !== undefined) sendWhisper(selectedId, draft);
-            else sendChat(draft);
+            if (selectedId === undefined) sendChat(draft);
+            else sendWhisper(selectedId, draft);
             setDraft('');
             // 发出去的内容只在世界里以气泡出现 → 必须让世界回来才看得见。走唯一的出口（不看 `activeElement`，
             // 也不靠「按钮抢焦点」：那在 Chromium 成立、Safari 不一定，见 `50-slot-panel.md` §7）
@@ -211,7 +218,7 @@ export function ChatPanel() {
                   className="emote-item"
                   aria-label={label}
                   onClick={() =>
-                    selectedId !== undefined ? sendWhisper(selectedId, glyph) : sendChat(glyph)
+                    selectedId === undefined ? sendChat(glyph) : sendWhisper(selectedId, glyph)
                   }
                 >
                   {glyph}
@@ -246,15 +253,7 @@ export function ChatPanel() {
       {/* 插槽面板在网格第 3 行（打字态铺满到屏底）。内容互斥：反馈表单 > 举报表单 > 类型文本 > 快捷用语
           （类型文本没有可编辑控件，退场只能靠那颗「收起」，`docs/design/50-slot-panel.md` §4） */}
       <SlotPanel active={view.composer !== 'idle'} onBlank={exitComposer}>
-        {view.composer === 'feedback' ? (
-          <FeedbackForm error={view.feedbackError} />
-        ) : view.composer === 'report' ? (
-          <ReportForm toId={view.reportTo} />
-        ) : view.composer === 'reading' ? (
-          <TypeTextPanel progress={view.readProgress} />
-        ) : (
-          <QuickPhrases onFill={setDraft} />
-        )}
+        {slotContent}
       </SlotPanel>
     </>
   );

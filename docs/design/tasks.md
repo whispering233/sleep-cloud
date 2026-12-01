@@ -12,18 +12,6 @@
 
 > **执行前提**：`node_modules` 与生成物 `src/client/styles/tokens.*` 必须存在；缺了先 `npm install`、`npm run tokens`（`typecheck` / `test` 依赖生成物）。
 
-### T05 令牌与冗余收尾
-- **目标**：`reading` 行高只有一个令牌来源；焦点名单不再漏项；三条空操作声明删除；DESIGN 组件 YAML 与实现一致；`PrimaryAction` 覆盖三处裸类名。
-- **改动范围**：`src/client/styles/app.css`（含 `@theme` 与 `app.css` 里那条「tokens.css 没导出 line-height」的过时注释）、`docs/ui/DESIGN.md`、`src/client/components/ActionRow.tsx`、`src/client/components/ChatPanel.tsx`。不改视觉（字重、色值、间距都不动）。
-- **依赖**：无
-- **验收**：
-  1. `@theme` 有 `--text-reading--line-height: 1.7`；`.type-text-body` 的 `line-height` 与段间距、`.lot-poem` / `.lot-reading` 全部吃它（段间距用 `calc(var(--text-reading--line-height) * 1em)`）；除 `@theme` 那一行外，`app.css` 的代码里不再有 `1.7` / `1.7em` 字面值（相关注释同步去掉「行高写死 1.7」）。
-  2. `hud-menu-version` 的 `white-space`、`quick-phrase` 的 `width`、`emote-item` 的 `border-radius` 三条删除后，视觉不变（逐屏比对）。
-  3. `npm run tokens` 后 `npm run lint:design` 0 error / 0 warning；`npm test` / `npm run typecheck` 全绿。
-  4. `grep -rn 'className="action-primary"' src/client/components` 零命中（全部走 `PrimaryAction`）。
-- **回滚**：`git revert <sha>`；无数据迁移
-- **参考**：`docs/ui/DESIGN.md` 的 Components 总则与 Typography、`docs/design/build.md` 的设计令牌段
-
 ---
 
 ## 暂不做

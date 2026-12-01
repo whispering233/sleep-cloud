@@ -15,6 +15,7 @@ import type { BedDirection } from '../world/rules';
 import { sameZoomMode, zoomOptions, zoomShortLabel } from '../zoom';
 import { useHudView } from './Hud';
 import { PillButton } from './PillButton';
+import { PrimaryAction } from './PrimaryAction';
 import { TextInput } from './TextInput';
 
 /** 离屏方位 → 字形（`docs/ui/DESIGN.md` 的 `action-row` 行）。 */
@@ -678,9 +679,9 @@ export function ActionRow() {
               if (event.key === 'Escape') closeGate();
             }}
           />
-          <button type="submit" className="action-primary" onPointerDown={keepFocus}>
+          <PrimaryAction type="submit" onPointerDown={keepFocus}>
             确定
-          </button>
+          </PrimaryAction>
           <PillButton aria-label="取消" onPointerDown={keepFocus} onClick={closeGate}>
             取消
           </PillButton>

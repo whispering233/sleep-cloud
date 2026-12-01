@@ -8,6 +8,7 @@
   --text-body--line-height: 1.6;
   --text-input--line-height: 1.4;
   --text-label--line-height: 1.4;
+  --text-reading--line-height: 1.7;
   --text-caption--line-height: 1.4;
   --text-numeric--line-height: 1.2;
 }
@@ -297,10 +298,7 @@
     margin-block-end: 0;
   }
 
-  /* 版本号：浮层里两行纯文字之一（排查用信息，不常驻版面） */
-  .hud-menu-version {
-    white-space: nowrap;
-  }
+  /* 版本号：浮层里两行纯文字之一（排查用信息，不常驻版面）；样式继承 `.hud-menu`，不单独写 */
 
   /* 同名隐私入口（与入场层那一行同一份告知，`docs/design/70-privacy-risk.md` §8.1）：纯文字链接，
      外观上仍与版本号同级——它是一条告知，不是按钮 */
@@ -421,8 +419,8 @@
   /* 快捷用语 = 插槽面板的首版内容（`../design/50-slot-panel.md` §附）：两列、每条一整个 44px 描边胶囊。
      两列是因为面板只有约 370px 高：8 条单列要 432px，两列只要 224px。
      胶囊外观直接沿用 `.hud-action`（项目里「这是个按钮」的既有答案，连 `focus-visible` 那圈也在），
-     这里只补「撑满一格」这一条，不再抄一遍描边 / 墨色 / 圆角。内边距是面板贴边留白：
-     `.slot-panel` 自己不带 padding（高度由框架给），内容的留白归内容 */
+     这里只补网格与内边距，每条由网格默认 stretch 撑满一格（不写 `width`），不再抄一遍描边 / 墨色 / 圆角。
+     内边距是面板贴边留白：`.slot-panel` 自己不带 padding（高度由框架给），内容的留白归内容 */
   .quick-phrases {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -430,14 +428,10 @@
     padding: var(--spacing-md);
   }
 
-  .quick-phrase {
-    width: 100%;
-  }
-
   /* 类型文本 = 插槽面板的第二个内容（`../design/50-slot-panel.md` §附）：
      正文顶对齐、**自己滚**，操作按钮钉在右下角——多长的一条都不会把按钮顶出屏幕。
-     行高写死 1.7：`tokens.css` 目前压根没导出 line-height（`var(--text-*--line-height)` 全是悬念变量），
-     而读长句 1.7 是 `typography.reading` 在 `docs/ui/DESIGN.md` 里写下的值 */
+     行高吃 `--text-reading--line-height`（`@theme` 补齐；导出器当前不导出这一维度），
+     值来自 `typography.reading`（`docs/ui/DESIGN.md`） */
   .type-text {
     display: flex;
     flex-direction: column;
@@ -459,19 +453,19 @@
     font-family: var(--font-reading);
     font-size: var(--text-reading);
     font-weight: var(--font-weight-reading);
-    line-height: 1.7;
+    line-height: var(--text-reading--line-height);
     letter-spacing: var(--tracking-reading);
   }
 
   /* 每行是一个 `<p>`（`paragraphsOf` 把任何换行都切开），所以**每行都首行缩进**；
-     行间空一整行：`1.7em` 正好是这个字号下的一个行高（行高写死 1.7，见上） */
+     行间空一整行：`calc` 吃同一个 reading 行高令牌，字号下正好是一行 */
   .type-text-body p {
     margin: 0;
     text-indent: 2em;
   }
 
   .type-text-body p + p {
-    margin-block-start: 1.7em;
+    margin-block-start: calc(var(--text-reading--line-height) * 1em);
   }
 
   /* 按钮行：右对齐、「随机」与「再看一遍」互斥，同一格换字/换图标 */
@@ -703,7 +697,6 @@
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     border: 0;
-    border-radius: var(--radius-full);
   }
 
   /* 床上动作行：只在自己躺在床上时出现（不躺着时这里没有按钮） */
@@ -777,6 +770,12 @@
   .hud-action:focus-visible {
     outline: 2px solid var(--color-neutral);
     outline-offset: 1px;
+  }
+
+  /* emoji 本身无边框 / 底色，圆角只在聚焦时决定焦点环的形状：
+     基底那条是空操作，但焦点环仍要跟着 44×44 的圆形走 */
+  .emote-item:focus-visible {
+    border-radius: var(--radius-full);
   }
 
   .action-primary {
@@ -1179,7 +1178,7 @@
     color: var(--color-neutral);
     font-size: var(--text-reading);
     letter-spacing: var(--tracking-reading);
-    line-height: 1.7;
+    line-height: var(--text-reading--line-height);
   }
 
   .lot-reading {
@@ -1187,7 +1186,7 @@
     color: var(--color-neutral);
     font-size: var(--text-reading);
     letter-spacing: var(--tracking-reading);
-    line-height: 1.7;
+    line-height: var(--text-reading--line-height);
   }
 
   .lot-good {
