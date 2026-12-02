@@ -31,6 +31,8 @@
 
 **本地端口**：`npm run dev` 先探测 `127.0.0.1:8787` 起第一个空闲端口，把它写进 `.wrangler/dev-port`，inspector 端口同法从「端口 + 1000」起探测；`npm run dev:web` 读这个文件决定代理目标（缺省 8787），所以**先起后端、再起前端**。后端换了端口要重启 `dev:web`——代理目标只在启动时读一次。多个 worktree 同一瞬间启动仍有毫秒级抢端口窗口，撞了重跑即得下一个端口。
 
+**Windows 上的已知缺陷**：`npm run dev` 会直接报 `spawn npx ENOENT` 退出——`tools/dev/dev.mjs` 用 `spawn('npx', …)` 起的子进程，而 Node 在 Windows 上不会自己补 `.cmd` 后缀。绕过方式：`npm run build` 后手工 `npx wrangler dev --port 8787`（**端口自己指定**，此时 `.wrangler/dev-port` 不会被写，`dev:web` 会按缺省 8787 代理）。
+
 **代理键必须是正则 `^/api(/|$)`**：写成 `'/api'` 是前缀匹配，会把客户端模块 `src/client/api.ts`（浏览器请求 `/api.ts`）也代理给后端；后端 SPA 回退返回 `index.html`，浏览器以 `text/html` 拒绝这个模块，`dev:web` 整页空白（前端一条业务代码都没跑到）。
 
 **验证要点（人工）**：两个浏览器里的小人能否互相看见、走动是否平滑、躺下后另一侧是否立即看到、断网 60 秒后是否变成睡痕、重连是否回到原状态。
