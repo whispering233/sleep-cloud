@@ -10,18 +10,7 @@
 
 ## 本轮
 
-> 执行顺序按编号：T04 抽取列表原语（已让 `ActionRow` 过默认 lint 规则）；T05/T06 动 React 组件的内部结构（不改变渲染结果）；T07 只动 `app.css`。
-
-### T06 抽取 `FullScreenPage` + `useInitialFocus`
-- **目标**：四个整屏页（入场 / 说明 / 求签 / 游戏）共用一套"整屏壳 + `Esc` 退场 + 初始聚焦"的纪律；`Esc` 清单器与 `focus({preventScroll})` 各只剩一处。
-- **改动范围**：新增 `src/client/components/FullScreenPage.tsx`（或同目录模块）、`components/{EntryOverlay,AboutOverlay,LotOverlay,GamesOverlay}.tsx`、必要时补充 `src/client/tests/covered.test.ts` 的整屏页清单。**不许改各页的内容与焦点时机**（求签要等摇签结束才聚焦）。
-- **依赖**：无
-- **验收**：
-  1. `npm test` 全绿（尤其 `covered.test.ts`：新增整屏页必须同步 `coversWorld`）
-  2. 真实页面：四页各自能进、能退（`Esc` / 页内出口各试一次），进页时世界停帧、退页后恢复；求签页的聚焦仍只在出签之后
-  3. `npm run typecheck` 干净
-- **回滚**：`git revert <sha>`；无迁移
-- **参考**：`docs/design/60-interaction-shell.md` §5.2、`docs/design/140-games-page.md` §2
+> 执行顺序按编号：T04–T06 是纯结构（不改变渲染结果）；T07 只动 `app.css`。
 
 ### T07 CSS 合并与死声明
 - **目标**：`app.css` 里 4 类重复声明各收成一处（≈ −53 行），并删掉 7 处永不生效的声明；**渲染结果不变**。

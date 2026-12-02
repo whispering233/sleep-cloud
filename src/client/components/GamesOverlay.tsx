@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { resumeHall, suspendHall } from '../audio';
 import { keepFocus } from '../focus';
+import { useEscapeKey, useInitialFocus } from '../use-fullscreen';
 import { back, depth, onPop, pushLevel, settle } from '../nav';
 import type { NavLevel } from '../nav';
 import { sendAct } from '../ws';
@@ -46,10 +47,8 @@ export function GamesOverlay() {
     });
   }, []);
 
-  useEffect(() => {
-    // `preventScroll`：`.entry-overlay` 自己可滚，默认的聚焦会把列表一次跳到最下面
-    leaveRef.current?.focus({ preventScroll: true });
-  }, []);
+  // 列表页的初始焦点（`preventScroll` 见 `useInitialFocus` 的注释）
+  useInitialFocus(leaveRef);
 
   // 让位（§5）：世界层的整帧停渲染由 `App.tsx` 的 `covered` 一处管（游戏页也计入那一块，同入场层 / 说明面板），
   // 所以这里只管雨声（没建 context 就什么都不做、不改偏好）。
@@ -77,13 +76,7 @@ export function GamesOverlay() {
   );
 
   // `Esc` 与「返回」是**同一个出口**：都只调 `back()`，不直接改 store（层级只由 `popstate` 映射回来）
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') back();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useEscapeKey(back);
 
   // 舞台跟这一页同生共死：页面一卸载就 `dispose` 挂着的游戏并清空容器（§4 的外壳契约）
   useEffect(() => {

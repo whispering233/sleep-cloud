@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ABOUT_BLOCKS, ABOUT_TOKEN } from '../about';
 import type { AboutBlock, AboutInline } from '../about';
 import { exitComposer } from '../focus';
+import { useEscapeKey, useInitialFocus } from '../use-fullscreen';
 import { writeAboutSeen } from '../prefs';
 import { closeAbout } from '../store';
 import type { AboutSource } from '../store';
@@ -73,11 +74,8 @@ export function AboutOverlay({ source }: AboutOverlayProps) {
     exitComposer();
   }, []);
 
-  // 焦点给「知道了」，但**不许它把面板滚到底**：`.entry-overlay` 自己可滚，内容超屏时
-  // 默认的聚焦会一次性跳到最下面，读者从中间开始看（`docs/design/90-about-panel.md` §5）
-  useEffect(() => {
-    knowItRef.current?.focus({ preventScroll: true });
-  }, []);
+  // 焦点给「知道了」（`preventScroll` 见 `useInitialFocus` 的注释）
+  useInitialFocus(knowItRef);
 
   /** 关闭只有一个出口：按钮与 `Esc` 都走这里。自动那一次勾着才记已读（§2） */
   const close = useCallback((): void => {
@@ -85,13 +83,7 @@ export function AboutOverlay({ source }: AboutOverlayProps) {
     closeAbout();
   }, [source, remember]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [close]);
+  useEscapeKey(close);
 
   return (
     <div className="entry-overlay">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { exitComposer } from '../focus';
+import { useEscapeKey, useInitialFocus } from '../use-fullscreen';
 import { LOT_SIGNS, drawLotNo, localDateOf, lotOfDay } from '../lots';
 import type { LotSign } from '../lots';
 import { readLot, writeLot } from '../prefs';
@@ -64,12 +65,8 @@ export function LotOverlay() {
     exitComposer();
   }, []);
 
-  // 焦点给唯一的出口（带 `preventScroll`：卡片自己可滚，长签文不该一打开就滚到中间）。
-  // 摇签期间出口还没出现，等它出现再给
-  useEffect(() => {
-    if (view.phase !== 'revealed') return;
-    closeRef.current?.focus({ preventScroll: true });
-  }, [view.phase]);
+  // 摇签期间出口还没出现，等它出现再给（`preventScroll` 见 `useInitialFocus` 的注释）
+  useInitialFocus(closeRef, { when: view.phase === 'revealed' });
 
   const finish = useCallback((): void => {
     setView((prev) => (prev.phase === 'revealed' ? prev : { ...prev, phase: 'revealed' }));
@@ -82,13 +79,7 @@ export function LotOverlay() {
     setView({ today: view.today, sign: LOT_SIGNS[no] ?? null, phase: 'shaking' });
   }, [view.today]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') closeLot();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useEscapeKey(closeLot);
 
   const { sign, phase } = view;
 
