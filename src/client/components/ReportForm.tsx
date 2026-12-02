@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { REPORT_REASON_MAX_LEN } from '../../shared/constants';
 import { sendReport } from '../ws';
@@ -15,6 +15,14 @@ import { PrimaryAction } from './PrimaryAction';
  */
 export function ReportForm({ toId }: { toId?: string }) {
   const [reason, setReason] = useState('');
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+
+  // `autoFocus` 在插槽面板从 `inert` 转出来的同一帧里可能被浏览器忽略（focus 落在 body 上），
+  // 于是下一帧的焦点对账立刻退场，表单还没写就没了。这里在 commit 之后再聚焦一次，
+  // 保证「打开即聚焦」是真的（与反馈表单同一条纪律，`docs/design/60-interaction-shell.md` §2）
+  useEffect(() => {
+    fieldRef.current?.focus();
+  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -32,6 +40,7 @@ export function ReportForm({ toId }: { toId?: string }) {
         aria-label="举报事由"
         placeholder="举报事由"
         rows={3}
+        ref={fieldRef}
         autoFocus
         value={reason}
         maxLength={REPORT_REASON_MAX_LEN}
