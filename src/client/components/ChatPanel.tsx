@@ -5,7 +5,7 @@ import { CHAT_MAX_LEN } from '../../shared/constants';
 import { bubbleHintOf } from '../bubble-fit';
 import { EMOTE_SHORTCUTS } from '../emotes';
 import { exitComposer, keepFocus } from '../focus';
-import { clearSelection, getState, startReport, subscribe } from '../store';
+import { clearSelection, clearWhisperTargetLeft, getState, startReport, subscribe } from '../store';
 import type { ClientState } from '../store';
 import { sendChat, sendRise, sendSleep, sendWhisper } from '../ws';
 import { ActionRow } from './ActionRow';
@@ -33,6 +33,12 @@ import { TypeTextPanel } from './TypeTextPanel';
  * **插槽面板是它的兄弟、不是子元素**：两块都是 `.app-shell` 的网格项，两态只换行
  * （`docs/design/60-interaction-shell.md` §3）。这里返回一个 fragment 就是为了这个。
  */
+/**
+ * 私聊对象在我打字期间离开时，输入行上方那行话（`docs/ui/DESIGN.md` 的 `chat-panel` 行）。
+ * 说的是**这条草稿的去向**，不是错误：会话不退场、草稿不丢、发送不被拦。
+ */
+const WHISPER_LEFT_TEXT = '私聊对象已离开 · 这条会发给全厅';
+
 interface PanelView {
   selectedId?: string;
   targetName?: string;
@@ -45,6 +51,11 @@ interface PanelView {
   reported: boolean;
   /** 面板上那行常驻弱提示（`5003` / `5004` 回执）：盖过草稿长度提示，常驻到下一次操作 */
   chatHint?: string;
+  /**
+   * 私聊对象在我打字期间离开：那行弱提示改说「这条会发给全厅」（`docs/ui/DESIGN.md` 的 `chat-panel` 行）。
+   * **折叠进视图**（`composer === 'typing'` 才算成立），退场之后那句话没有对象、不占位。
+   */
+  whisperTargetLeft: boolean;
   /** 反馈表单里的可见错误（`4001` / `4003` / `4004`）：就地显示，不退场 */
   feedbackError?: string;
   /** 类型文本的阅读进度（`reading` 态才有用；抽签改的就是它） */
@@ -61,6 +72,7 @@ function viewOf(state: ClientState): PanelView {
     reportTo: state.pendingReportTo,
     reported: state.selectedId !== undefined && state.reportedIds.has(state.selectedId),
     chatHint: state.chatHint,
+    whisperTargetLeft: state.composer === 'typing' && state.whisperTargetLeft === true,
     feedbackError: state.feedbackError,
     readProgress: state.readProgress,
   };
@@ -74,6 +86,7 @@ const sameView = (a: PanelView, b: PanelView): boolean =>
   a.reportTo === b.reportTo &&
   a.reported === b.reported &&
   a.chatHint === b.chatHint &&
+  a.whisperTargetLeft === b.whisperTargetLeft &&
   a.feedbackError === b.feedbackError &&
   // 阅读进度是**整体替换**的对象：只有抽签 / 再看一遍才换身份，所以比引用就够
   a.readProgress === b.readProgress;
@@ -100,7 +113,17 @@ export function ChatPanel() {
   }, [view.composer]);
 
   const { selectedId, targetName, meState } = view;
-  const hint = view.chatHint ?? bubbleHintOf(draft);
+  /**
+   * 两条发送路径（表单与表情）共用：先清掉「私聊对象已离开」那句，再按**当下**的选中决定投给谁
+   * （表情行原本自己拼了一份同一个三元，第二条路径是这次新文案最容易漏的地方）。
+   */
+  const sendText = (text: string): void => {
+    clearWhisperTargetLeft();
+    if (selectedId === undefined) sendChat(text);
+    else sendWhisper(selectedId, text);
+  };
+  // 输入行上方那行弱提示：**私聊对象离开**优先于草稿长度估算——前者说的是一条会被全厅看见的消息
+  const hint = view.whisperTargetLeft ? WHISPER_LEFT_TEXT : (view.chatHint ?? bubbleHintOf(draft));
 
   // 表情切换键：两态共用同一个按钮，两态位置相同（收起时在发送键左边、展开时钉在最右）。
   // **必须保住焦点**：一旦 `pointerdown` 把焦点抢走，下一帧的焦点对账就会退场，
@@ -201,8 +224,7 @@ export function ChatPanel() {
           onSubmit={(event) => {
             event.preventDefault();
             if (!draft.trim()) return; // 空消息由服务端兜底 4003，这里只是不发
-            if (selectedId === undefined) sendChat(draft);
-            else sendWhisper(selectedId, draft);
+            sendText(draft);
             setDraft('');
             // 发出去的内容只在世界里以气泡出现 → 必须让世界回来才看得见。走唯一的出口（不看 `activeElement`，
             // 也不靠「按钮抢焦点」：那在 Chromium 成立、Safari 不一定，见 `50-slot-panel.md` §7）
@@ -217,9 +239,7 @@ export function ChatPanel() {
                   type="button"
                   className="emote-item"
                   aria-label={label}
-                  onClick={() =>
-                    selectedId === undefined ? sendChat(glyph) : sendWhisper(selectedId, glyph)
-                  }
+                  onClick={() => sendText(glyph)}
                 >
                   {glyph}
                 </button>

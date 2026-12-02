@@ -192,6 +192,13 @@ export interface ClientState {
    */
   chatHint?: string;
   /**
+   * 私聊目标在我**打字期间**离开（`docs/ui/DESIGN.md` 的 `chat-panel` 行、`docs/design/60-interaction-shell.md` §2）：
+   * 输入行上方那行话改说「私聊对象已离开 · 这条会发给全厅」。**不退场**——退场会在打字中途收键盘、
+   * 而草稿与会话本来就还能用（只是投递目标变回全厅）。发送 / 重新选人 / 取消选中 / 重连快照时清掉。
+   * **不硬拦发送**：对象刚好下线是常见情形，拦成「发不出去」只会被当成卡了。
+   */
+  whisperTargetLeft?: boolean;
+  /**
    * 反馈表单里的那行可见错误（`4001` / `4003` / `4004`）：**就地显示、保留已写内容**，
    * 不走瞬时提示条（`docs/design/130-feedback.md` §3）。退场即消失。
    */
@@ -253,6 +260,8 @@ export function applySnapshot(message: SnapshotMessage): void {
     // 重连以新快照为准、不做增量补偿 → 旧的气泡不保留；旧连接上采到的延迟样本同样作废
     bubbles: new Map(),
     selectedId: undefined,
+    // 重连以新快照为准：新的选中是空的，那句「这条会发给全厅」也就没有依据了
+    whisperTargetLeft: undefined,
     bedDirection: undefined,
     rttMs: undefined,
     // 重连以新快照为准：新位置可能是宽限恢复的原位、也可能是出生点，旧的外推没有意义
@@ -291,16 +300,25 @@ function setBubble(id: string, text: string, kind: ChatBubble['kind']): void {
 /** 选中某个人：同一时刻只有一个选中对象（所以只有一个名字气泡、一个私聊目标）。 */
 export function selectPerson(id: string): void {
   // 选了别人就是「下一次操作」：上一单的举报回执那行话让位
-  setState({ selectedId: id, chatHint: undefined });
+  setState({ selectedId: id, chatHint: undefined, whisperTargetLeft: undefined });
   // 举报态里改选别人：表单写的是原来那一位，留着就变成「看不见对象在写事由」
   if (state.composer === 'report' && id !== state.pendingReportTo) setComposer({ kind: 'exit' });
 }
 
 /** 取消选中：点地面、点 ×、目标离开都走这里。 */
 export function clearSelection(): void {
-  setState({ selectedId: undefined, chatHint: undefined });
+  setState({ selectedId: undefined, chatHint: undefined, whisperTargetLeft: undefined });
   // 举报对象没了：表单跟着退场（§2 的「取消选中 → idle」）
   if (state.composer === 'report') setComposer({ kind: 'exit' });
+}
+
+/**
+ * 发送之后清掉「私聊对象已离开」那条（`docs/ui/DESIGN.md` 的 `chat-panel` 行）：消息已经发出去了，
+ * 那句话不再适用于这条草稿。两条发送路径（表单与表情）共用它，清在组件里而不是传输层——`ws.ts` 不该知道面板上挂着哪句话。
+ */
+export function clearWhisperTargetLeft(): void {
+  if (state.whisperTargetLeft === undefined) return;
+  setState({ whisperTargetLeft: undefined });
 }
 
 /**
@@ -699,6 +717,9 @@ export function applyLeave(message: LeaveMessage): void {
   if (state.selectedId === message.id) {
     patch.selectedId = undefined;
     patch.chatHint = undefined;
+    // 打字期间对方走了：会话与草稿都留着（退场会在打字中途收键盘），但投递目标已经变回「全厅」
+    // → 让输入行上方那行话当场说清（不在打字态时那句话没有对象，不置位）
+    patch.whisperTargetLeft = state.composer === 'typing' ? true : undefined;
   }
   // 走了就不该再留着他的气泡：同一个 id 在 CHAT_BUBBLE_MS 内重连会带着旧气泡复现
   if (state.bubbles.has(message.id)) {

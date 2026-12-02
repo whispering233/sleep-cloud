@@ -20,6 +20,7 @@ import {
   applyWhisper,
   clearFeedbackError,
   clearSelection,
+  clearWhisperTargetLeft,
   closeAbout,
   getState,
   openAbout,
@@ -63,6 +64,8 @@ const meWith = (overrides: { ownedBedNo?: number } = {}): SnapshotMessage['me'] 
 
 beforeEach(() => {
   applySnapshot(snapshot({ ownedBeds: encodeOwnedBeds([], BED_COUNT), people: [] }));
+  // 快照不碰输入会话，而 store 是模块单例：不在这里归零，上一个用例留下的 `typing` 会漏给下一个
+  setComposer({ kind: 'exit' });
 });
 
 describe('客户端状态归约', () => {
@@ -121,6 +124,57 @@ describe('客户端状态归约', () => {
     applyLeave({ t: 'leave', id: 'u_other', online: 2 });
     expect(getState().people.has('u_other')).toBe(false);
     expect(getState().motion.has('u_other')).toBe(false);
+  });
+
+  /** 把状态推到「打字态 + 私聊对象刚离开」那一刻（下面几条清理用例共用）。 */
+  const typingThenTargetLeaves = (): void => {
+    applySnapshot(snapshot());
+    selectPerson('u_other');
+    setComposer({ kind: 'focus-in' });
+    applyLeave({ t: 'leave', id: 'u_other', online: 1 });
+  };
+
+  it('leave：打字态里私聊对象离开 → 置 whisperTargetLeft，会话不退场', () => {
+    typingThenTargetLeaves();
+
+    expect(getState().selectedId).toBeUndefined();
+    expect(getState().whisperTargetLeft).toBe(true);
+    // 退场会在打字中途收键盘，代价比这一句话大（`docs/design/60-interaction-shell.md` §2）
+    expect(getState().composer).toBe('typing');
+  });
+
+  it('leave：不在打字态时对方离开不置位（那句话没有对象）', () => {
+    applySnapshot(snapshot());
+    selectPerson('u_other');
+
+    applyLeave({ t: 'leave', id: 'u_other', online: 1 });
+
+    expect(getState().whisperTargetLeft).toBeUndefined();
+  });
+
+  it('whisperTargetLeft：重新选人 / 取消选中 / 重连快照各清一次', () => {
+    typingThenTargetLeaves();
+    applyJoin({ t: 'join', id: 'u_new', name: '新来的', appearance: 'boy', state: 'roaming', x: 7, y: 8, online: 2 });
+    selectPerson('u_new');
+    expect(getState().whisperTargetLeft).toBeUndefined();
+
+    typingThenTargetLeaves();
+    clearSelection();
+    expect(getState().whisperTargetLeft).toBeUndefined();
+
+    typingThenTargetLeaves();
+    applySnapshot(snapshot());
+    expect(getState().whisperTargetLeft).toBeUndefined();
+  });
+
+  it('whisperTargetLeft：发送之后清掉它，且重复清是幂等的', () => {
+    typingThenTargetLeaves();
+
+    clearWhisperTargetLeft();
+    expect(getState().whisperTargetLeft).toBeUndefined();
+
+    clearWhisperTargetLeft();
+    expect(getState().whisperTargetLeft).toBeUndefined();
   });
 
   it('online：join / leave / state 三条消息都把 hall.online 刷成消息里的值', () => {
