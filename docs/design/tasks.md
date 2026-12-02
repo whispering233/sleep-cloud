@@ -10,19 +10,7 @@
 
 ## 本轮
 
-> 执行顺序按编号：先"说错了"（T01）、再"写重了"（T02、T03）、最后才是纯结构（T04–T07）。前四张零行为变化；T05/T06 会动 React 组件的内部结构（不改变渲染结果），T07 只动 `app.css`。
-
-### T04 抽取 `OptionList`：齿轮浮层三个二级
-- **目标**：齿轮浮层的缩放 / 装饰 / 天气三个二级视图不再各写一遍"选中三元 + `✓` 前缀 + 返回胶囊"，改为同一个列表原语；外观与交互逐像素不变。**同一个文件里**三处 `x !== undefined ? … : null` 的否定式三元翻成守卫式（行为不变），两处嵌套三元随列表原语一起消失——`ActionRow` 是目前唯一被默认 lint 规则挡住的文件，本卡让它清零。
-- **改动范围**：`src/client/components/ActionRow.tsx`（新增内部组件或新文件 `OptionList.tsx`）、如有必要同步 `docs/ui/DESIGN.md` 的 `zoom-picker` / `gift-tray` 行（只补一句"三个二级共用同一个列表原语"，不改规格）。不改状态、不发上行。
-- **依赖**：无
-- **验收**：
-  1. `npm test` / `npm run typecheck` 干净（`.test.tsx` 为 0，本卡不产生新单测）
-  2. 真实页面：齿轮 → 缩放（5 档 + 返回）、装饰（两块标题 + 候选 + 返回）、天气（3 项 + 返回）三页逐项点一遍，选中态仍是"实心 + ✓"，点完不关浮层，返回回 root
-  3. `git diff --stat` 显示 `ActionRow.tsx` 净减 ≥ 40 行
-  4. 该文件不再出现 `noNegationElse` / `noNestedTernary` 两类提示（`lens` 对 `ActionRow.tsx` 零 blocking）
-- **回滚**：`git revert <sha>`；无迁移
-- **参考**：`docs/ui/DESIGN.md` 的 `zoom-picker` 行
+> 执行顺序按编号：T04 抽取列表原语（已让 `ActionRow` 过默认 lint 规则）；T05/T06 动 React 组件的内部结构（不改变渲染结果）；T07 只动 `app.css`。
 
 ### T05 抽取 `useStoreSlice(select, equal)`
 - **目标**：6 个组件里手写的"`useState(() => viewOf(getState()))` + `subscribe` + 同值不换"收成一个 hook，`decor` / `readProgress` 这类"按引用比"的隐式契约变成有名字的参数。

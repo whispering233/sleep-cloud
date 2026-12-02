@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { lieIntentOf, parseJumpTarget } from '../bed-jump';
 import { BED_SWITCH_HINT } from '../error-text';
+import { OptionList } from './OptionList';
 import { unlock as unlockAudio } from '../audio';
 import { DECOR_BLOCK_ORDER, blockLabel, decorOptionsOf } from '../decor';
 import { exitComposer, keepFocus } from '../focus';
@@ -312,6 +313,9 @@ export function ActionRow() {
         },
       };
 
+  /** 非空闲态右端整组换成「收起」：条件单独命名，三元里只留一个标识符 */
+  const composerBusy = view.composer !== 'idle';
+
   return (
     <>
       {/* 可点击组在左、礼物与齿轮在右，中间由右端那一组的 `margin-inline-start: auto` 拉开（两端对齐） */}
@@ -322,7 +326,7 @@ export function ActionRow() {
               已经在床上时只对准相机：`hop` 的服务端语义是「在床上先起身」，躺着点一下就起身给人看见、
               睡着点一下就被叫醒（`docs/design/00-master-design.md` 的「导航」）。快照还没到（`me` 为
               `undefined`）按走动处理，照旧发 `hop` */}
-          {view.bedNo !== undefined ? (
+          {view.bedNo !== undefined && (
             <PillButton
               className="hud-bed"
               // 可见文字只剩「号 + 方位」：393 宽下再写「床号」二字就多 28px，一行排不下（`action-row` 行）
@@ -337,11 +341,11 @@ export function ActionRow() {
               }}
             >
               <span className="hud-numeric">{view.bedNo}</span>
-              {view.bedDirection !== undefined ? (
+              {view.bedDirection !== undefined && (
                 <span aria-hidden="true">{DIRECTION_ARROW[view.bedDirection]}</span>
-              ) : null}
+              )}
             </PillButton>
-          ) : null}
+          )}
           {/* 可见文案是 `GO`，屏读念中文（`aria-label`）：两个字母念出来没有意义。
               换床模式里不显示：`GO` 是「跳过去看」（`hop`），换床是「搬过去」（`lie`），摆在一起必混 */}
           {view.switching ? null : (
@@ -362,7 +366,7 @@ export function ActionRow() {
             空闲态是礼物 + 齿轮。两者共用同一个右端位置，`margin-inline-start: auto` 在 `.hud-settings` 上。
             举报态也必须有出口：超额被静默丢弃时服务端不回执，没有「收起」就回不到大厅 */}
         <div className="hud-settings">
-          {view.composer !== 'idle' ? (
+          {composerBusy ? (
             <PillButton
               // **必须有 `key`**：不加时 React 会把这颗按钮原地复用成齿轮（同一个 `<button>` 只换属性），
               // 而点击的「激活行为」（`popovertarget` 开浮层）在事件处理器之后才跑——于是按一下「收起」
@@ -444,100 +448,59 @@ export function ActionRow() {
                 <div className="hud-menu" id="hud-menu" ref={menuRef} popover={HAS_POPOVER ? 'auto' : undefined}>
                   {menuView === 'zoom' ? (
                     // 点一档立即生效、**不关浮层**（可以连续比）；「返回」回根。选中项仍是实心 + ✓
-                    <div className="hud-menu-group">
-                      {zoomOptions().map((option) => (
-                        <PillButton
-                          key={zoomShortLabel(option)}
-                          className={
-                            sameZoomMode(option, view.zoomMode)
-                              ? 'hud-menu-action menu-option-selected'
-                              : 'hud-menu-action'
-                          }
-                          pressed={sameZoomMode(option, view.zoomMode)}
-                          onPointerDown={keepFocus}
-                          onClick={() => setZoomMode(option)}
-                        >
-                          {sameZoomMode(option, view.zoomMode) ? '✓ ' : ''}
-                          {zoomShortLabel(option)}
-                        </PillButton>
-                      ))}
-                      {/* 返回根：与上面五个档位同一套外观（都是 44px 胶囊），不另造一种「次级按钮」 */}
-                      <PillButton
-                        className="hud-menu-action"
-                        onPointerDown={keepFocus}
-                        onClick={() => setMenuView('root')}
-                      >
-                        返回
-                      </PillButton>
-                    </div>
-                  ) : menuView === 'decor' ? (
+                    <OptionList
+                      groups={[
+                        {
+                          key: 'zoom',
+                          options: zoomOptions().map((option) => ({
+                            id: zoomShortLabel(option),
+                            label: zoomShortLabel(option),
+                            selected: sameZoomMode(option, view.zoomMode),
+                            onPick: () => setZoomMode(option),
+                          })),
+                        },
+                      ]}
+                      onBack={() => setMenuView('root')}
+                    />
+                  ) : null}
+                  {menuView === 'decor' ? (
                     // 装饰（`decor-picker`，`docs/design/80-reserve-decor.md` §4.3）：**每块单选 + 「无装饰」**。
                     // 标题是纯文字（不可点，也不占 44px）；候选项与选中态沿用缩放那一套单选语言。
                     // 点一项**立即生效、不关浮层**：可以连着换，也能一眼看出两个块现在的样子
-                    <div className="hud-menu-group">
-                      {DECOR_BLOCK_ORDER.map((block) => (
-                        <div className="decor-block" key={block}>
-                          <p className="decor-block-title">{blockLabel(block)}</p>
-                          {decorOptionsOf(block).map((option) => {
-                            const selected = view.decor[block] === option.id;
-                            return (
-                              <PillButton
-                                key={option.id}
-                                className={
-                                  selected
-                                    ? 'hud-menu-action menu-option-selected'
-                                    : 'hud-menu-action'
-                                }
-                                pressed={selected}
-                                onPointerDown={keepFocus}
-                                onClick={() => setDecor(block, option.id)}
-                              >
-                                {selected ? `✓ ${option.label}` : option.label}
-                              </PillButton>
-                            );
-                          })}
-                        </div>
-                      ))}
-                      {/* 返回根：与候选同一套外观（都是 44px 胶囊） */}
-                      <PillButton
-                        className="hud-menu-action"
-                        onPointerDown={keepFocus}
-                        onClick={() => setMenuView('root')}
-                      >
-                        返回
-                      </PillButton>
-                    </div>
-                  ) : menuView === 'weather' ? (
+                    <OptionList
+                      groups={DECOR_BLOCK_ORDER.map((block) => ({
+                        key: block,
+                        title: blockLabel(block),
+                        options: decorOptionsOf(block).map((option) => ({
+                          id: option.id,
+                          label: option.label,
+                          selected: view.decor[block] === option.id,
+                          onPick: () => setDecor(block, option.id),
+                        })),
+                      }))}
+                      onBack={() => setMenuView('root')}
+                    />
+                  ) : null}
+                  {menuView === 'weather' ? (
                     // 天气（`weather-picker`，`docs/design/config.md` §4）：三项**单选**，与缩放那一套同形
                     // （竖排胶囊 + 选中态 + 一行返回）。点一项立即生效、**不关浮层**（可连续比较）。
                     // 候选与文案只来自 `weatherOptionsOf()`：界面不写第二份
-                    <div className="hud-menu-group">
-                      {weatherOptionsOf().map((option) => {
-                        const selected = view.weather === option.id;
-                        return (
-                          <PillButton
-                            key={option.id}
-                            className={
-                              selected ? 'hud-menu-action menu-option-selected' : 'hud-menu-action'
-                            }
-                            pressed={selected}
-                            onPointerDown={keepFocus}
-                            onClick={() => setWeather(option.id)}
-                          >
-                            {selected ? `✓ ${option.label}` : option.label}
-                          </PillButton>
-                        );
-                      })}
-                      {/* 返回根：与上面三项同一套外观（都是 44px 胶囊） */}
-                      <PillButton
-                        className="hud-menu-action"
-                        onPointerDown={keepFocus}
-                        onClick={() => setMenuView('root')}
-                      >
-                        返回
-                      </PillButton>
-                    </div>
-                  ) : (
+                    <OptionList
+                      groups={[
+                        {
+                          key: 'weather',
+                          options: weatherOptionsOf().map((option) => ({
+                            id: option.id,
+                            label: option.label,
+                            selected: view.weather === option.id,
+                            onPick: () => setWeather(option.id),
+                          })),
+                        },
+                      ]}
+                      onBack={() => setMenuView('root')}
+                    />
+                  ) : null}
+                  {menuView === 'root' && (
                     <>
                       <div className="hud-menu-group">
                         <PillButton
