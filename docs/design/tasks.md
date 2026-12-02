@@ -12,17 +12,6 @@
 
 > 执行顺序按编号：先"说错了"（T01）、再"写重了"（T02、T03）、最后才是纯结构（T04–T07）。前四张零行为变化；T05/T06 会动 React 组件的内部结构（不改变渲染结果），T07 只动 `app.css`。
 
-### T01 注释与文档口径：把说反的、指错的改回来
-- **目标**：代码注释与设计文档不再自相矛盾——①固定档位表里真正低于 `ZOOM_TEXT_MIN` 的是 `全厅`（0.175），不是 0.5；②每日唤醒是"归属释放 + 缩级评估 + 留存清理"三件事，不是两件；③章节号指向真的章节；④提到文件名的注释指对文件。
-- **改动范围**：`src/shared/constants.ts`（`ZOOM_TIERS` 注释）、`AGENTS.md` 硬纪律 19 的同一处矛盾说法、`src/hall/daily.ts`、`docs/design/config.md` 的 `DAILY_WAKE_UTC_HOUR` 行、`docs/design/10-hall-runtime.md` §7 与 `### 10.1 举报` 的编号及引用它的 4 处（同文件 §11、`src/hall/hall.ts`、`docs/api/20-api-ws.md`、`docs/db/schema.md`）、`src/hall/rate-limit.ts`、`src/hall/chat.ts`、`src/shared/content-filter.ts` 的章节号、`src/client/bubble-fit.ts`（两处：`truncateToLines` 在 `world/rules.ts`；几何常量并非"只改一处"）、`docs/ui/DESIGN.md` 的 `chat-bubble` 行（`CHAT_BUBBLE_MAX_PX` 在 `bubble-fit.ts`）、`src/shared/log.ts`（两处 `shortcut:` 的"再引入定时器"与硬纪律 5–7 冲突）、`src/hall/hall.ts` 的重复 `/**`、`src/client/world/world.ts` 的 `*/function` 少换行。**不动任何行为**。
-- **依赖**：无
-- **验收**：
-  1. `npm test` 与 `npm run typecheck` 与改动前一致（全绿；本卡不加测试）
-  2. `grep -rn "§10.1"` 零命中；`grep -rn "两件事" docs/design/{10-hall-runtime,config}.md` 零命中；`grep -n "最小一档 0.5" src/shared/constants.ts` 零命中
-  3. `npm run lint:design` 仍是 0 error / 0 warning（本卡改了 `DESIGN.md`）
-- **回滚**：`git revert <sha>`；纯文档与注释
-- **参考**：`docs/design/10-hall-runtime.md` §7 / §11.1、`docs/design/70-privacy-risk.md` §7（六个清理动作的真实出处）
-
 ### T02 常量：一天与一分钟
 - **目标**：`DAY_MS` / `MINUTE_MS` 各只有一个来源——"一天"不再有 10 份（含 `MS_PER_DAY` 与 `DAY_MS` 两个同义异名），"一分钟"不再有 3 份。
 - **改动范围**：`src/shared/constants.ts`（新增两个常量）、`src/hall/daily.ts`、`src/hall/feedback.ts`、`src/shared/log.ts`、`src/client/error-text.ts`、`src/worker/admin.ts` 里对应的字面量/局部常量。**同值不同义不合并**（`CHAT_MAX_LEN = 200` 与 `CHAT_BUBBLE_MAX_PX = 200`、`prefs.ts` 的两个 32 都保持原样）。不改协议、不改任何数值。

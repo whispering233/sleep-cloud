@@ -83,7 +83,8 @@ function gateOpen(now: number): boolean {
 
 /**
  * 首次超限立刻汇总一条，之后每 5 分钟最多一条。
- * shortcut: 结算只在调用到达时发生（没有定时器）, 需要准实时汇总时再引入持久唤醒或内存循环。
+ * shortcut: 结算只在调用到达时发生（没有定时器）。**不引入**持久唤醒 / 内存循环来做准实时汇总——
+ * 日志永远不该影响业务行为与对象休眠（`AGENTS.md` 硬纪律 5–7、45）。
  */
 function flushSuppressed(now: number): void {
   if (suppressedCount === 0 || now - suppressedAt < SUPPRESSED_WINDOW_MS) return;
@@ -113,7 +114,7 @@ export function err(fields: Fields<'err'>): void {
 /**
  * 静默降级（§3 的 `drop`）：单次失败不值得一条日志，按 `kind` 攒到 20 次或 5 分钟再写一条带 `n` 的（§4.4）。
  *
- * shortcut: 5 分钟那一条也要等下一次调用才结算, 有常驻定时器可用时改为按时间 flush。
+ * shortcut: 5 分钟那一条也要等下一次调用才结算。**不挂常驻定时器**：那会让对象整夜不休眠（`AGENTS.md` 硬纪律 6）。
  */
 export function drop({ kind, n = 1 }: { kind: DropKind; n?: number }): void {
   try {

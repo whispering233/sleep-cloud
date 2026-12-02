@@ -128,10 +128,9 @@ export class Hall extends DurableObject<Env> {
   private tickLogTimer: ReturnType<typeof setInterval> | null = null;
 
   /**
-  /**
    * 发言缓冲（**厅实例的内存**，驱逐即丢）：每人最近 `REPORT_EVIDENCE_MAX` 条自己发出的文本，
    * 只装**打码后的那一份**（与广播出去的逐字一致）。**不放连接附加数据**——附加数据要跨休眠存活，
-   * 放它上面等于把聊天内容持久化了（见 `docs/design/10-hall-runtime.md` §10.1）。
+   * 放它上面等于把聊天内容持久化了（见 `docs/design/10-hall-runtime.md` §11.1）。
    */
   private readonly speech = new Map<string, ReportEvidence[]>();
 

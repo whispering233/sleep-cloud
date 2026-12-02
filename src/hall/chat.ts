@@ -3,7 +3,7 @@ import type { MaskHits } from '../shared/content-filter';
 import type { ErrorCode } from '../shared/error-code';
 
 /**
- * 聊天文本判定（见 `docs/design/10-hall-runtime.md` §8）：空消息丢弃、超长拒绝，
+ * 聊天文本判定（见 `docs/design/10-hall-runtime.md` §10）：空消息丢弃、超长拒绝，
  * 命中敏感词**打码后照常放行**——硬拦截会让发送者意识到被审查并试探绕过。
  * `text` 是**真正下发的那一份**（打码后）；`hits` 是同一趟打码里数出来的两个类目的字符数（`100-log.md` §3 的 `censor{kind,n}`）。
  */

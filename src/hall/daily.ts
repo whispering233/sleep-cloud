@@ -4,7 +4,8 @@ import { DAILY_WAKE_UTC_HOUR } from '../shared/constants';
  * 每日唤醒的排期（见 `docs/design/10-hall-runtime.md` §7）。**时刻固定 UTC，不涉及任何时区换算**
  * （厅时区与昼夜概念已删除，见 `docs/design/config.md` §2）。
  *
- * 每日唤醒只做两件事：**归属释放** + **缩级评估**；睡痕跟归属同寿（30 天），所以没有清理任务。
+ * 每日唤醒做三件事：**归属释放** + **缩级评估** + **留存清理**（六条，各自有期限，见
+ * `70-privacy-risk.md` §7）；睡痕跟归属同寿（30 天），所以它不在清理之列。
  */
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;

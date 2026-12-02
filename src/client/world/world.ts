@@ -137,7 +137,8 @@ function occupantsOf(state: ClientState): Map<number, Occupant> {
   return occupants;
 }
 
-/** 床号 → 占用者 id（含自己）：命中判定要区分「空床可躺」与「床上有人」。 */function residentOf(state: ClientState, bedNo: number): string | undefined {
+/** 床号 → 占用者 id（含自己）：命中判定要区分「空床可躺」与「床上有人」。 */
+function residentOf(state: ClientState, bedNo: number): string | undefined {
   for (const person of state.people.values()) {
     if (person.state !== 'roaming' && person.bedNo === bedNo) return person.id;
   }

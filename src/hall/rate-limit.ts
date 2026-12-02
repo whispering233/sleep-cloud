@@ -1,5 +1,5 @@
 /**
- * 上行限流（见 `docs/design/10-hall-runtime.md` §9）：**固定 1 秒窗口**，每秒整格计数，不引令牌桶。
+ * 上行限流（见 `docs/design/10-hall-runtime.md` §11）：**固定 1 秒窗口**，每秒整格计数，不引令牌桶。
  * 窗口状态存在连接附加数据里（跨休眠存活），所以这里只做纯计算。
  */
 export interface RateWindow {

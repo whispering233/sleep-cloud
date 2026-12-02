@@ -1,7 +1,7 @@
 import words from './blocked-words.json';
 
 /**
- * 内容过滤（服务端专用，见 `10-hall-runtime.md` §8）：词库是生成产物（`tools/words/`，`npm run words`，
+ * 内容过滤（服务端专用，见 `10-hall-runtime.md` §10）：词库是生成产物（`tools/words/`，`npm run words`，
  * 见 `docs/design/config.md` §6），两条路径用**不同的词集**：
  *
  * - **检测**（`detect`）：用于昵称，命中即拒绝。词集是**九类 + 手工表再减 10 条拆词残留**——误伤代价是

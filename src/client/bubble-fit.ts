@@ -4,9 +4,9 @@ import tokens from './styles/tokens.json';
  * 「这段文字放得进气泡吗」的**估算**：Phaser-free（没有渲染器也能跑），所以界面层与单测都能直接用它。
  *
  * 分工：**提示用估算（宁可保守）、绘制用实测（必须准）**——画气泡时量的是 Phaser 文字对象的
- * 真实换行（`views.ts` 的 `truncateToLines` + `getWrappedText`），那才是对外的真相；
+ * 真实换行（`world/rules.ts` 的 `truncateToLines` + `views.ts` 里量到的 `getWrappedText`），那才是对外的真相；
  * 输入框的提前提示只是「发送前先知道会被截断」，估出的行数不会比真实行数少（未知字符按最宽的一档算）。
- * 气泡的几何常量放这里一份：`views.ts` 与提示共用，改尺寸只改这一处。
+ * 气泡的**宽度、内边距、行数**放这里一份（`views.ts` 与提示共用）；圆角与尾巴是绘制侧的，仍在 `views.ts`。
  */
 const theme = tokens.theme.extend;
 
