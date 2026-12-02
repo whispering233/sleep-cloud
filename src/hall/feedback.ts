@@ -6,10 +6,7 @@
  * 正文**不过内容过滤**：它不是广播内容，打码只会把要说的事毁掉。
  */
 
-import { FEEDBACK_DAILY_MAX, FEEDBACK_TTL_MS } from '../shared/constants';
-
-/** 滚动窗口：同一条记录在 24 小时内计入每日上限。 */
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS, FEEDBACK_DAILY_MAX, FEEDBACK_TTL_MS } from '../shared/constants';
 
 /** 该身份滚动 24 小时内已提交的反馈条数（配额判定用；`created_at` 上的索引）。 */
 export function countRecentFeedback(sql: SqlStorage, userId: string, now: number): number {

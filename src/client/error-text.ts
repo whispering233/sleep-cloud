@@ -1,4 +1,4 @@
-import { NICKNAME_MAX_LEN } from '../shared/constants';
+import { MINUTE_MS, NICKNAME_MAX_LEN } from '../shared/constants';
 import type { ErrorCode } from '../shared/error-code';
 
 /** 给不出文案时的兜底：用户看到的都是「服务端出了状况」（与 `9001` 同一句话，只写一次）。 */
@@ -13,9 +13,6 @@ export const BED_SWITCH_HINT = '已经有一张床 · 换床在设置里';
 
 /** 封禁（`5002`）的文案本体：到期时间另拼一段，`ERROR_TEXT` 里那一条必须与文档逐字一致。 */
 const BLOCKED_TEXT = '你暂时无法进入';
-
-/** 文案里把到期时刻换成分钟数的单位。 */
-const MINUTE_MS = 60_000;
 
 /**
  * 封禁文案 + 到期时间（「给时间，不给原因」，见 `docs/design/70-privacy-risk.md` §5.4）。

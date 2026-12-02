@@ -4,6 +4,8 @@
  * 出口本身绝不抛：`Hall` 的消息主路径上抛一次就会打断整次广播，丢日志可以，丢广播不行（§1）。
  */
 
+import { MINUTE_MS } from './constants';
+
 /** §3 事件契约：每个事件允许出现的字段。拼错的名字在这里就没有容身之地。 */
 const EVENT_FIELDS = {
   enter: ['fresh', 'online'],
@@ -38,10 +40,10 @@ export type DropKind = 'send' | 'skip' | 'parse' | 'limit';
 const GATED: ReadonlySet<Ev> = new Set(['reject', 'censor', 'drop', 'err']);
 
 const GATE_LIMIT = 30;
-const GATE_WINDOW_MS = 60_000;
-const SUPPRESSED_WINDOW_MS = 5 * 60_000;
+const GATE_WINDOW_MS = MINUTE_MS;
+const SUPPRESSED_WINDOW_MS = 5 * MINUTE_MS;
 const DROP_THRESHOLD = 20;
-const DROP_WINDOW_MS = 5 * 60_000;
+const DROP_WINDOW_MS = 5 * MINUTE_MS;
 
 /** 闸门与聚合只活在模块内存里：对象被驱逐就归零，它是安全网不是账本（§4.3）。 */
 let gateWindowStart = 0;

@@ -10,9 +10,17 @@
  * （见 `docs/design/config.md` §1）；区间路由用这个常量，会话里不再有「所属厅」。
  */
 export const HALL_ID = 'main-1';
+/**
+ * 一天 / 一分钟的毫秒数。**所有「N 天」「N 分钟」都由它们派生**——期限被当成语义写在十几处时，
+ * 改一处忘一处的风险就是这么来的（同值不同义的不在此列，见 `docs/design/config.md` §2）。
+ */
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 限流窗口 / 日志闸门 / 封禁倒计时的单位。 */
+export const MINUTE_MS = 60_000;
 
 /** 断线宽限期：期内重连恢复原状态，超期按是否在床上分流。 */
-export const GRACE_MS = 60_000;
+export const GRACE_MS = MINUTE_MS;
 
 /** 在床上无输入满 5 分钟自动转睡着（读取时推导，不挂定时器）。 */
 export const AUTO_SLEEP_MS = 300_000;
@@ -27,23 +35,23 @@ export const WALK_SPEED_PX_PER_S = 220;
 export const DAILY_WAKE_UTC_HOUR = 20;
 
 /** 归属释放阈值：最后一次出现距今超过 30 天（读取时推导 + 每日唤醒结算）。 */
-export const BED_OWNERSHIP_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const BED_OWNERSHIP_TTL_MS = 30 * DAY_MS;
 
 /**
  * 来源信息留存期：这么久无访问就把 `identity` 的 `last_ip` / `last_country` / `ua_hash` 置空，
  * **行本身留着**（它不指向具体的人，删掉反而让「这个 id 曾经存在」无法解释）。
  * 由每日唤醒执行，见 `docs/design/70-privacy-risk.md` §7。
  */
-export const IDENTITY_FORGET_MS = 90 * 24 * 60 * 60 * 1000;
+export const IDENTITY_FORGET_MS = 90 * DAY_MS;
 
 /**
  * 到期封禁记录的清理延迟（从 `until_at` 起算）。
  * **`until_at` 为空的永久封禁永不清理**——它就是黑名单本体。
  */
-export const BLOCK_PURGE_MS = 30 * 24 * 60 * 60 * 1000;
+export const BLOCK_PURGE_MS = 30 * DAY_MS;
 
 /** 审计留存期，由每日唤醒删除。 */
-export const AUDIT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+export const AUDIT_TTL_MS = 365 * DAY_MS;
 
 /**
  * 换床冷却：距**上次认领（含换床）**不足这么久、又要认领另一张无主床 → `3008`。
@@ -165,7 +173,7 @@ export const UPSTREAM_RATE_PER_SEC = 5;
 export const NICKNAME_MAX_LEN = 16;
 
 /** 后台会话（`sc_admin`）有效期：24 小时。过期重登一次，成本可忽略（见 `docs/api/30-api-admin.md` §2.1）。 */
-export const ADMIN_SESSION_MS = 24 * 60 * 60 * 1000;
+export const ADMIN_SESSION_MS = DAY_MS;
 
 /** 同一 IP 每分钟登录尝试上限，超出 429；**取不到 IP 时不限速**（本地开发没有那个头）。 */
 export const ADMIN_LOGIN_MAX_PER_MIN = 5;
@@ -186,10 +194,10 @@ export const REPORT_REASON_MAX_LEN = 200;
 export const REPORT_EVIDENCE_MAX = 10;
 
 /** 同一对 `(举报人, 被举报人)` 的合并窗口：期内重复举报只加 `count`，窗口按 `last_at` 滑动。 */
-export const REPORT_DEDUP_MS = 24 * 60 * 60 * 1000;
+export const REPORT_DEDUP_MS = DAY_MS;
 
 /** 举报行（含证据）的留存期，并入每日唤醒同批删除。 */
-export const REPORT_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+export const REPORT_TTL_MS = 90 * DAY_MS;
 
 /** 反馈正文上限（**trim 后**按字符计）：空 → `4003`、超长 → `4001`。 */
 export const FEEDBACK_MAX_LEN = 500;
@@ -198,7 +206,7 @@ export const FEEDBACK_MAX_LEN = 500;
 export const FEEDBACK_DAILY_MAX = 5;
 
 /** 反馈行（含正文）的留存期，并入每日唤醒同批删除。 */
-export const FEEDBACK_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+export const FEEDBACK_TTL_MS = 90 * DAY_MS;
 
 /** 类型文本（`docs/design/50-slot-panel.md` §附）单条长度上限（**trim 后**按字符计）。 */
 export const TYPE_TEXT_MAX_LEN = 200;

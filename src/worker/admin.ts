@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import type { Context } from 'hono';
 
-import { ADMIN_LOGIN_MAX_PER_MIN, ADMIN_SESSION_MS, HALL_ID } from '../shared/constants';
+import { ADMIN_LOGIN_MAX_PER_MIN, ADMIN_SESSION_MS, HALL_ID, MINUTE_MS } from '../shared/constants';
 import { ADMIN_HEADER } from '../hall/admin';
 import type { Env } from './env';
 import { isSecureRequest, sessionSecret } from './session';
@@ -68,7 +68,7 @@ function rateLimited(ip: string, now: number): boolean {
 
   const entry = attempts.get(ip);
   if (!entry || entry.resetAt <= now) {
-    attempts.set(ip, { count: 1, resetAt: now + 60_000 });
+    attempts.set(ip, { count: 1, resetAt: now + MINUTE_MS });
     return false;
   }
   entry.count += 1;

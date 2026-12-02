@@ -1,4 +1,4 @@
-import { DAILY_WAKE_UTC_HOUR } from '../shared/constants';
+import { DAILY_WAKE_UTC_HOUR, DAY_MS } from '../shared/constants';
 
 /**
  * 每日唤醒的排期（见 `docs/design/10-hall-runtime.md` §7）。**时刻固定 UTC，不涉及任何时区换算**
@@ -8,8 +8,6 @@ import { DAILY_WAKE_UTC_HOUR } from '../shared/constants';
  * `70-privacy-risk.md` §7）；睡痕跟归属同寿（30 天），所以它不在清理之列。
  */
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
 function atUtcHour(now: number, dayOffset: number): number {
   const day = new Date(now);
   return Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + dayOffset, DAILY_WAKE_UTC_HOUR);
@@ -18,7 +16,7 @@ function atUtcHour(now: number, dayOffset: number): number {
 /** 下一个 `DAILY_WAKE_UTC_HOUR` 点；今天这一点已过（或正好到点）则取明天。 */
 export function nextDailyWakeAt(now: number): number {
   const today = atUtcHour(now, 0);
-  return today > now ? today : today + MS_PER_DAY;
+  return today > now ? today : today + DAY_MS;
 }
 
 /**
@@ -30,7 +28,7 @@ export function nextDailyWakeAt(now: number): number {
  */
 export function previousDailyWakeAt(now: number): number {
   const today = atUtcHour(now, 0);
-  return today <= now ? today : today - MS_PER_DAY;
+  return today <= now ? today : today - DAY_MS;
 }
 
 /**
