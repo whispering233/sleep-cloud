@@ -17,7 +17,7 @@ import type { MoverState } from '../../shared/movement';
 import type { Person } from '../../shared/protocol';
 import atlasJson from '../assets/sprites/atlas.json';
 import atlasPngUrl from '../assets/sprites/atlas.png?url';
-import { errorTextFor } from '../error-text';
+import { BED_SWITCH_HINT, errorTextFor } from '../error-text';
 import { sampleFrameProbe } from '../move-probe';
 import type { ProbeFrame } from '../move-probe';
 import { predictionPointAt } from '../prediction';
@@ -1030,7 +1030,7 @@ class WorldScene extends Phaser.Scene {
         // 同一件事在本地拦下与服务端拒绝时说同一句话（见 `docs/ui/DESIGN.md`「谁能躺」）。
         const text =
           target.reason === 'has-bed'
-            ? '已经有一张床 · 换床在设置里'
+            ? BED_SWITCH_HINT
             : errorTextFor(target.reason === 'occupied' ? '3002' : '3003');
         // 查不到文案 = 静默（与其它静默类错误一致，见 `AGENTS.md` 硬纪律 13）
         if (text !== undefined) showNotice(text);

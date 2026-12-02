@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { parseJumpTarget } from '../bed-jump';
+import { lieIntentOf, parseJumpTarget } from '../bed-jump';
+import { BED_SWITCH_HINT } from '../error-text';
 import { unlock as unlockAudio } from '../audio';
 import { DECOR_BLOCK_ORDER, blockLabel, decorOptionsOf } from '../decor';
 import { exitComposer, keepFocus } from '../focus';
 import { HAS_POPOVER } from '../popover';
 import { PRIVACY_PAGE_HREF, openPrivacyPage } from '../privacy-link';
-import { getState, openAbout, openFeedback, openGames, openLot, setComposer, setDecor, setSound, setSwitching, setWeather, showNotice } from '../store';
+import { beginWalk, getState, openAbout, openFeedback, openGames, openLot, setComposer, setDecor, setSound, setSwitching, setWeather, showNotice } from '../store';
 import { APP_VERSION } from '../version';
 import { soundLabel, weatherLabel, weatherOptionsOf } from '../weather';
 import { focusBed, focusMyBed, setZoomMode } from '../world-handle';
-import { sendHop } from '../ws';
+import { sendHop, sendLie } from '../ws';
+import { frontPointOf } from '../../shared/layout';
 import type { BedDirection } from '../world/rules';
 import { sameZoomMode, zoomOptions, zoomShortLabel } from '../zoom';
 import { useHudView } from './Hud';
@@ -248,6 +250,40 @@ export function ActionRow() {
     sendHop(target.bedNo);
     focusBed(target.bedNo);
     closeGate();
+  };
+
+  /**
+   * 门控行的「躺下」：不点画布也能躺（无指针路径，WCAG 2.1.1）。服务端本就把 `lie` 当成
+   * 「走到床脚再躺下」的复合意图，所以不必先跳再躺。三条本地判断都在 `lieIntentOf` 里。
+   */
+  const lieOn = (): void => {
+    const state = getState();
+    const bedCount = state.hall?.bedCount;
+    const me = state.me;
+    // 快照没到：没有可校验的范围，也不知道我有没有床（不知道就可能顺手换床）→ 什么都不做
+    if (bedCount === undefined || me === undefined) return;
+    const intent = lieIntentOf({ raw: draft, bedCount, myBedNo: me.ownedBedNo, inBed: me.state !== 'roaming' });
+    if (intent.kind === 'range') {
+      showNotice(intent.error);
+      return;
+    }
+    if (intent.kind === 'has-bed') {
+      showNotice(BED_SWITCH_HINT);
+      return;
+    }
+    if (intent.kind === 'same-bed') {
+      // 已经躺在这张上：服务端会回静默的 3004，本地连上行都不发，只收门控行
+      closeGate();
+      exitComposer();
+      return;
+    }
+    // 与点床那条一致：先用同一个 `frontPointOf` 起步，别等插值滞后（`world.ts` 的 `case 'lie'`）
+    const front = frontPointOf(intent.bedNo);
+    if (front) beginWalk(front);
+    sendLie(intent.bedNo);
+    focusBed(intent.bedNo);
+    closeGate();
+    exitComposer();
   };
 
   /** 齿轮就是菜单的触发源：有 Popover 时 `popoverTarget` = 平台开关（开 / 关 / 点外面 / `Esc` 全归它，
@@ -682,6 +718,10 @@ export function ActionRow() {
           <PrimaryAction type="submit" onPointerDown={keepFocus}>
             确定
           </PrimaryAction>
+          {/* 第二颗动词：`确定` 只是去看（`hop`），这颗才躺（`lie`）。有它才有无指针的躺下路径 */}
+          <PillButton onPointerDown={keepFocus} onClick={lieOn}>
+            躺下
+          </PillButton>
           <PillButton aria-label="取消" onPointerDown={keepFocus} onClick={closeGate}>
             取消
           </PillButton>

@@ -4,6 +4,13 @@ import type { ErrorCode } from '../shared/error-code';
 /** 给不出文案时的兜底：用户看到的都是「服务端出了状况」（与 `9001` 同一句话，只写一次）。 */
 export const ERROR_FALLBACK_TEXT = '出了点问题，稍后再试';
 
+/**
+ * 「已经有一张床 · 换床在设置里」：本地闸门 `has-bed` 的文案（服务端没有对应的码，`3007` 已删）。
+ * 点床（世界层）与 `GO` 门控行的「躺下」共用这一份——同一件事在两处必须说同一句话
+ * （`docs/ui/DESIGN.md` 的「谁能躺」与 `action-row` 行）。
+ */
+export const BED_SWITCH_HINT = '已经有一张床 · 换床在设置里';
+
 /** 封禁（`5002`）的文案本体：到期时间另拼一段，`ERROR_TEXT` 里那一条必须与文档逐字一致。 */
 const BLOCKED_TEXT = '你暂时无法进入';
 
