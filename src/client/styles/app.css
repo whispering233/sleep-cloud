@@ -508,6 +508,7 @@
       calc(var(--spacing-md) + env(safe-area-inset-left));
     background-color: var(--color-secondary);
     border: 1px solid var(--color-claimed);
+    /* 压掉上面 `border` 简写刚设的下边框：与下方插槽面板的接缝只画一条线 */
     border-block-end: 0;
     border-start-start-radius: var(--radius-md);
     border-start-end-radius: var(--radius-md);
@@ -689,6 +690,7 @@
     color: var(--color-neutral);
     background-color: transparent;
     line-height: var(--text-label--line-height);
+    /* 压掉 `.hud-action` 的 1px 描边：emoji 是纯字形，加框就成了按钮 */
     border: 0;
   }
 
