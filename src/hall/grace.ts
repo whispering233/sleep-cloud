@@ -31,9 +31,18 @@ export type GraceVerdict = 'online' | 'waiting' | 'expired';
  * 下一批宽限到期的时刻交给 `scheduler.ts` 的事件堆统管（见 `10-hall-runtime.md` §4.4）；
  * 这里只负责判定「这个占用者现在处于宽限的哪个阶段」。
  */
+/**
+ * 宽限到期的**唯一**加法点：`last_seen_at + GRACE_MS`。排期与判定必须用同一个时刻，
+ * 各写一份的结果就是给同一行排第二个槽位（`10-hall-runtime.md` §4.4）。
+ * `lastSeenAt` 为空的历史行**没有**到期时刻——那一种由调用方各自决定兜底（`graceVerdict` 当「还没到期」）。
+ */
+export function graceDeadlineOf(lastSeenAt: number): number {
+  return lastSeenAt + GRACE_MS;
+}
+
 export function graceVerdict(row: OccupiedBedRow, live: ReadonlySet<string>, now: number): GraceVerdict {
   if (live.has(row.ownerUserId)) return 'online';
   // 快照字段缺失的历史行按「还没到期」处理：宁可晚一点判成睡痕，不可误伤正在床上的人
-  if (row.lastSeenAt === null || now < row.lastSeenAt + GRACE_MS) return 'waiting';
+  if (row.lastSeenAt === null || now < graceDeadlineOf(row.lastSeenAt)) return 'waiting';
   return 'expired';
 }

@@ -4,7 +4,6 @@ import {
   AUTO_SLEEP_MS,
   CHAT_MAX_LEN,
   FEEDBACK_MAX_LEN,
-  GRACE_MS,
   HALL_ID,
   REPORT_EVIDENCE_MAX,
   REPORT_REASON_MAX_LEN,
@@ -29,6 +28,7 @@ import type { Env } from '../worker/env';
 import { ADMIN_HEADER, handleAdminRequest } from './admin';
 import type { LiveConnection } from './admin';
 import { checkLie } from './bed-rules';
+import type { LieVerdict } from './bed-rules';
 import {
   clearBed,
   findOccupiedBedByOwner,
@@ -63,7 +63,7 @@ import {
 import type { ConnectionState } from './connection';
 import { nextDailyWakeAt, previousDailyWakeAt, shouldSettleDaily } from './daily';
 import { purgeExpiredFeedback, recordFeedback } from './feedback';
-import { graceVerdict } from './grace';
+import { graceDeadlineOf, graceVerdict } from './grace';
 import { isHallFull, nextLevelCapacity, previousLevelCapacity } from './level-rules';
 import { advanceMover } from '../shared/movement';
 import type { MoverState } from '../shared/movement';
@@ -550,18 +550,7 @@ export class Hall extends DurableObject<Env> {
       }
       case 'lie': {
         const bedNo = Number(message.bedNo);
-        const inBed = fresh.state !== 'roaming';
-        const verdict = checkLie({
-          bedNo,
-          bedCount: this.bedCount(),
-          inBed,
-          // 在床上时「我正躺着的那张」：点它什么都不做（`3004`），点别的床是换床
-          currentBedNo: inBed ? fresh.bedNo : undefined,
-          userId: fresh.userId,
-          bed: Number.isInteger(bedNo) ? readBed(this.ctx.storage.sql, bedNo, now) : undefined,
-          owned: findOwnedBed(this.ctx.storage.sql, fresh.userId, now),
-          now,
-        });
+        const verdict = this.lieVerdictOf(fresh, bedNo, now);
         if (!verdict.ok) {
           // 判定不通过时**绝不站起来**：不为一个会失败的动作产生副作用
           fail(verdict.code);
@@ -781,20 +770,32 @@ export class Hall extends DurableObject<Env> {
   }
 
   /**
+   * 「我能不能躺这张床」的**唯一**入参构造（判定本体在 `bed-rules.ts` 的 `checkLie`）。
+   * 意图处理（`handleIntent` 的 `lie`）与真正躺下（`lieDown`：走路期间床可能被别人占了）必须给同一个答案，
+   * 所以只写一份——这两份写法已经漂过一次（一处带 `Number.isInteger` 守卫、一处没有）。
+   * `bedNo` 可能来自用户输入：非整数不查库（`readBed` 对非整数没有意义）。
+   */
+  private lieVerdictOf(connection: ConnectionState, bedNo: number, now: number): LieVerdict {
+    const inBed = connection.state !== 'roaming';
+    return checkLie({
+      bedNo,
+      bedCount: this.bedCount(),
+      inBed,
+      // 在床上时「我正躺着的那张」：点它什么都不做（`3004`），点别的床是换床
+      currentBedNo: inBed ? connection.bedNo : undefined,
+      userId: connection.userId,
+      bed: Number.isInteger(bedNo) ? readBed(this.ctx.storage.sql, bedNo, now) : undefined,
+      owned: findOwnedBed(this.ctx.storage.sql, connection.userId, now),
+      now,
+    });
+  }
+
+  /**
    * 真的躺下：再次校验（走路期间床可能被别人占了），写库，然后**先释放旧床、再认领新床、最后发占用**。
    */
   private lieDown(ws: WebSocket, connection: ConnectionState, bedNo: number): void {
     const now = Date.now();
-    const verdict = checkLie({
-      bedNo,
-      bedCount: this.bedCount(),
-      inBed: connection.state !== 'roaming',
-      currentBedNo: connection.state !== 'roaming' ? connection.bedNo : undefined,
-      userId: connection.userId,
-      bed: readBed(this.ctx.storage.sql, bedNo, now),
-      owned: findOwnedBed(this.ctx.storage.sql, connection.userId, now),
-      now,
-    });
+    const verdict = this.lieVerdictOf(connection, bedNo, now);
     if (!verdict.ok) {
       this.sendError(ws, verdict.code, 'lie');
       return;
@@ -1200,7 +1201,7 @@ export class Hall extends DurableObject<Env> {
         this.broadcast({ t: 'leave', id: connection.userId, online: this.onlineCount(ws) });
       } else {
         // 在床上：不发 leave，等宽限到期后由床位行推导转成睡痕
-        this.due.upsert({ kind: 'grace', userId: connection.userId, at: now + GRACE_MS });
+        this.due.upsert({ kind: 'grace', userId: connection.userId, at: graceDeadlineOf(now) });
       }
       this.touchLastSeen(connection.userId, now); // 与事件时刻同源：推导算出来的到期时刻与堆里的一致
       this.syncAlarm();
@@ -1234,13 +1235,13 @@ export class Hall extends DurableObject<Env> {
         });
         // 推导同时负责排期：认准这个到期时刻（时刻与关连接时写的一致，因此不会多写一次槽位）
         if (row.lastSeenAt !== null) {
-          this.due.upsert({ kind: 'grace', userId: row.ownerUserId, at: row.lastSeenAt + GRACE_MS });
+          this.due.upsert({ kind: 'grace', userId: row.ownerUserId, at: graceDeadlineOf(row.lastSeenAt) });
         }
         continue;
       }
       // 宽限到期时刻就是 `lastSeenAt + 宽限期`（`graceVerdict` 只在非空时判 `expired`）；
       // 兜底用 `now`——写成 `now + 宽限期` 会让那一行记下一件还没发生的事
-      const tracedAt = row.lastSeenAt === null ? now : row.lastSeenAt + GRACE_MS;
+      const tracedAt = row.lastSeenAt === null ? now : graceDeadlineOf(row.lastSeenAt);
       this.markTrace(row.bedNo, row.ownerUserId, tracedAt); // 在床上 → 睡痕，**不发 leave**
     }
 
@@ -1372,7 +1373,7 @@ export class Hall extends DurableObject<Env> {
       this.due.upsert({
         kind: 'grace',
         userId: row.ownerUserId,
-        at: (row.lastSeenAt ?? Date.now()) + GRACE_MS,
+        at: graceDeadlineOf(row.lastSeenAt ?? Date.now()),
       });
     }
     // 重建出来的事件可能已经过期（对象睡过了头）→ 当场执行，而不是丢掉

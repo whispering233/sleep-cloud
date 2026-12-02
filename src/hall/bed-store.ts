@@ -82,6 +82,16 @@ export interface OwnedBed {
 }
 
 /**
+ * 归属仍然有效的谓词（`?` = `now - BED_OWNERSHIP_TTL_MS`）。**它只有这一份**：判定「能不能躺」、
+ * 快照的归属位图、后台统计、以及它的补集（`OWNED_EXPIRED_SQL`）都必须拼同一段文本，
+ * 否则「快照说有主、服务端说能躺」这种两种答案会重新长出来（`effectivelyOwned` 是同一判定的纯函数版）。
+ */
+const OWNED_ALIVE_SQL = 'last_seen_at IS NOT NULL AND last_seen_at >= ?';
+
+/** 归属已过期的另一半（**互补，必须成对**）：`last_seen_at` 为空的历史行也算过期。 */
+const OWNED_EXPIRED_SQL = '(last_seen_at IS NULL OR last_seen_at < ?)';
+
+/**
  * 我当前拥有的床（**有效归属**）。走唯一索引取一行；没有 = 我还没有床。
  * 谓词与 `effectivelyOwned` 逐字对应（两处必须一起改）。
  */
@@ -89,7 +99,7 @@ export function findOwnedBed(sql: SqlStorage, userId: string, now: number): Owne
   const row = sql
     .exec<{ bed_no: number; claimed_at: number | null }>(
       `SELECT bed_no, claimed_at FROM bed WHERE owner_user_id = ?
-        AND last_seen_at IS NOT NULL AND last_seen_at >= ?
+        AND ${OWNED_ALIVE_SQL}
        ORDER BY bed_no`,
       userId,
       now - BED_OWNERSHIP_TTL_MS,
@@ -114,7 +124,7 @@ export function findOccupiedBedByOwner(sql: SqlStorage, userId: string, now: num
     .exec<{ bed_no: number; state: OwnedOccupiedBed['state'] }>(
       `SELECT bed_no, state FROM bed WHERE owner_user_id = ?
         AND state IN ('lying', 'asleep', 'trace')
-        AND last_seen_at IS NOT NULL AND last_seen_at >= ?`,
+        AND ${OWNED_ALIVE_SQL}`,
       userId,
       now - BED_OWNERSHIP_TTL_MS,
     )
@@ -175,7 +185,7 @@ export function listTraceBeds(sql: SqlStorage): TraceBedRow[] {
 export function listExpiredOwnerships(sql: SqlStorage, now: number): { bedNo: number; state: BedState }[] {
   return sql
     .exec<{ bed_no: number; state: string }>(
-      `SELECT bed_no, state FROM bed WHERE owner_user_id IS NOT NULL AND (last_seen_at IS NULL OR last_seen_at < ?)`,
+      `SELECT bed_no, state FROM bed WHERE owner_user_id IS NOT NULL AND ${OWNED_EXPIRED_SQL}`,
       now - BED_OWNERSHIP_TTL_MS,
     )
     .toArray()
@@ -190,7 +200,7 @@ export function releaseExpiredOwnerships(sql: SqlStorage, now: number): void {
   sql.exec(
     `UPDATE bed SET owner_user_id = NULL, owner_name = NULL, owner_appearance = NULL,
       claimed_at = NULL, last_seen_at = NULL, sleep_started_at = NULL, state = 'empty', updated_at = ?
-     WHERE owner_user_id IS NOT NULL AND (last_seen_at IS NULL OR last_seen_at < ?)`,
+     WHERE owner_user_id IS NOT NULL AND ${OWNED_EXPIRED_SQL}`,
     now,
     now - BED_OWNERSHIP_TTL_MS,
   );
@@ -204,7 +214,7 @@ export function listOwnedBeds(sql: SqlStorage, now: number): number[] {
   return sql
     .exec<{ bed_no: number }>(
       `SELECT bed_no FROM bed WHERE owner_user_id IS NOT NULL
-        AND last_seen_at IS NOT NULL AND last_seen_at >= ?
+        AND ${OWNED_ALIVE_SQL}
        ORDER BY bed_no`,
       now - BED_OWNERSHIP_TTL_MS,
     )
@@ -404,7 +414,7 @@ export function usedBedCount(sql: SqlStorage, now: number): number {
 export function countOwnedBeds(sql: SqlStorage, now: number): number {
   return sql
     .exec<{ n: number }>(
-      'SELECT COUNT(*) AS n FROM bed WHERE owner_user_id IS NOT NULL AND last_seen_at >= ?',
+      `SELECT COUNT(*) AS n FROM bed WHERE owner_user_id IS NOT NULL AND ${OWNED_ALIVE_SQL}`,
       now - BED_OWNERSHIP_TTL_MS,
     )
     .one().n;

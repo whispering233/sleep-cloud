@@ -12,36 +12,15 @@
 
 > 执行顺序按编号：先"说错了"（T01）、再"写重了"（T02、T03）、最后才是纯结构（T04–T07）。前四张零行为变化；T05/T06 会动 React 组件的内部结构（不改变渲染结果），T07 只动 `app.css`。
 
-### T02 常量：一天与一分钟
-- **目标**：`DAY_MS` / `MINUTE_MS` 各只有一个来源——"一天"不再有 10 份（含 `MS_PER_DAY` 与 `DAY_MS` 两个同义异名），"一分钟"不再有 3 份。
-- **改动范围**：`src/shared/constants.ts`（新增两个常量）、`src/hall/daily.ts`、`src/hall/feedback.ts`、`src/shared/log.ts`、`src/client/error-text.ts`、`src/worker/admin.ts` 里对应的字面量/局部常量。**同值不同义不合并**（`CHAT_MAX_LEN = 200` 与 `CHAT_BUBBLE_MAX_PX = 200`、`prefs.ts` 的两个 32 都保持原样）。不改协议、不改任何数值。
-- **依赖**：无
-- **验收**：
-  1. `npm test` 全绿；`src/shared/tests/constants.test.ts` 的文档比对仍然绿
-  2. `grep -rn "24 \* 60 \* 60 \* 1000" src | grep -v constants.ts` 零命中；`grep -rn "MS_PER_DAY\|DAY_MS" src` 只剩 `constants.ts` 的定义与引用
-  3. `npm run typecheck` 干净
-- **回滚**：`git revert <sha>`；数值不变，无迁移
-- **参考**：`docs/design/config.md` §2
-
-### T03 服务端三处同判定收口
-- **目标**：三处"同一判定写了两三份、且已经漂了"的地方各只剩一份实现，服务端行为一字不变：①`checkLie` 的 8 字段入参（`handleIntent` 的 `lie` 分支 vs `lieDown`，前者带 `Number.isInteger` 守卫、后者没有）；②`bed-store` 里的归属过期谓词（6 份 SQL 片段）；③宽限到期时刻 `lastSeenAt + GRACE_MS`（`hall.ts` 4 处 + `grace.ts` 1 处）。
-- **改动范围**：`src/hall/hall.ts`、`src/hall/bed-store.ts`、`src/hall/grace.ts`。不改协议、不碰错误码、不碰 SQL 语义（`countOwnedBeds` 少一个 `IS NOT NULL` 也要原样保留等价性）。
-- **依赖**：无
-- **验收**：
-  1. `npm test` 全绿（重点看 `bed-store` / `bed-hop` / `bed-switch` / `movement` / `grace` / `resume` / `snapshot` / `daily` / `storage-migration` 九个文件）
-  2. `src/hall/bed-store.ts` 里“归属是否过期”的 SQL 片段只剩**一处定义**（一个常量/片段函数，各查询拼接它）；`src/hall` 里 `lastSeenAt + GRACE_MS` 的加法点从 5 降到 1（`grace.ts` 的 `graceDeadlineOf`）
-  3. `npm run typecheck` 干净
-- **回滚**：`git revert <sha>`；无迁移
-- **参考**：`docs/design/10-hall-runtime.md` §4.4 / §6、`docs/db/schema.md` 的归属过期说明
-
 ### T04 抽取 `OptionList`：齿轮浮层三个二级
-- **目标**：齿轮浮层的缩放 / 装饰 / 天气三个二级视图不再各写一遍"选中三元 + `✓` 前缀 + 返回胶囊"，改为同一个列表原语；外观与交互逐像素不变。
+- **目标**：齿轮浮层的缩放 / 装饰 / 天气三个二级视图不再各写一遍"选中三元 + `✓` 前缀 + 返回胶囊"，改为同一个列表原语；外观与交互逐像素不变。**同一个文件里**三处 `x !== undefined ? … : null` 的否定式三元翻成守卫式（行为不变），两处嵌套三元随列表原语一起消失——`ActionRow` 是目前唯一被默认 lint 规则挡住的文件，本卡让它清零。
 - **改动范围**：`src/client/components/ActionRow.tsx`（新增内部组件或新文件 `OptionList.tsx`）、如有必要同步 `docs/ui/DESIGN.md` 的 `zoom-picker` / `gift-tray` 行（只补一句"三个二级共用同一个列表原语"，不改规格）。不改状态、不发上行。
 - **依赖**：无
 - **验收**：
   1. `npm test` / `npm run typecheck` 干净（`.test.tsx` 为 0，本卡不产生新单测）
   2. 真实页面：齿轮 → 缩放（5 档 + 返回）、装饰（两块标题 + 候选 + 返回）、天气（3 项 + 返回）三页逐项点一遍，选中态仍是"实心 + ✓"，点完不关浮层，返回回 root
   3. `git diff --stat` 显示 `ActionRow.tsx` 净减 ≥ 40 行
+  4. 该文件不再出现 `noNegationElse` / `noNestedTernary` 两类提示（`lens` 对 `ActionRow.tsx` 零 blocking）
 - **回滚**：`git revert <sha>`；无迁移
 - **参考**：`docs/ui/DESIGN.md` 的 `zoom-picker` 行
 
