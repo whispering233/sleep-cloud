@@ -18,9 +18,30 @@ import type { EntryBlock } from './entry-guard';
 import { trackComposerFocus } from './focus';
 import { trackKeyboard } from './keyboard';
 import { getState, setComposer, subscribe } from './store';
-import type { AboutSource } from './store';
+import type { AboutSource, ClientState } from './store';
+import { useStoreSlice } from './use-store-slice';
 import { setWorldSuspended } from './world-handle';
 import { connectHall } from './ws';
+
+/**
+ * 三个整屏页的开关。它们一起决定「世界是不是被整块盖住」（`coversWorld`），所以取一个切片、
+ * 一份差分守卫——分开订阅只会把同一个判据拆成三次比较。
+ */
+interface PanelOpen {
+  /** `null` = 关着；否则是打开的原因（自动 / 手动） */
+  aboutOpen: AboutSource | null;
+  gamesOpen: boolean;
+  lotOpen: boolean;
+}
+
+const panelOpenOf = (state: ClientState): PanelOpen => ({
+  aboutOpen: state.aboutOpen,
+  gamesOpen: state.gamesOpen,
+  lotOpen: state.lotOpen,
+});
+
+const samePanelOpen = (a: PanelOpen, b: PanelOpen): boolean =>
+  a.aboutOpen === b.aboutOpen && a.gamesOpen === b.gamesOpen && a.lotOpen === b.lotOpen;
 
 /**
  * 页面骨架：世界层铺满视口（DOM 界面浮在它之上，只占边缘）。
@@ -32,12 +53,11 @@ export function App() {
   /** 入场前的拦截（`/api/me` 的 `2002` 厅满 / `5002` 封禁 / 会话没留住）：不让人建连再被踢 */
   const [entryBlock, setEntryBlock] = useState<EntryBlock | undefined>(undefined);
   const [entered, setEntered] = useState(false);
-  /** 说明面板：`null` = 关着，否则是打开的原因（自动 / 手动） */
-  const [aboutOpen, setAboutOpen] = useState<AboutSource | null>(() => getState().aboutOpen);
-  /** 游戏页：与说明面板同一种「整屏页开关」，也只看 store 那一个字段 */
-  const [gamesOpen, setGamesOpen] = useState(() => getState().gamesOpen);
-  /** 求签页开着（`docs/design/110-lot.md` §2）：页面自己的三态不住 store，只有开关在这里 */
-  const [lotOpen, setLotOpen] = useState(() => getState().lotOpen);
+  /**
+   * 三个整屏页的开关（说明面板 `null` = 关着，否则是打开的原因；游戏页与求签页只看布尔）。
+   * 一起取一个切片：它们是同一个判据（`coversWorld`）的三个输入，分开订阅只会多三次比较。
+   */
+  const { aboutOpen, gamesOpen, lotOpen } = useStoreSlice(panelOpenOf, samePanelOpen);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,24 +71,6 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  // 说明面板与求签页的开关只改 store 那一个字段（`aboutOpen` / `lotOpen`）：App 只负责按它选页面态
-  useEffect(() => {
-    setAboutOpen(getState().aboutOpen);
-    setLotOpen(getState().lotOpen);
-    return subscribe((state) => {
-      setAboutOpen((prev) => (prev === state.aboutOpen ? prev : state.aboutOpen));
-      setLotOpen((prev) => (prev === state.lotOpen ? prev : state.lotOpen));
-    });
-  }, []);
-
-  // 游戏页的开关同理（`gamesOpen`）：打开只发生在 `entered` 之后，关掉 = 卸载这一页
-  useEffect(() => {
-    setGamesOpen(getState().gamesOpen);
-    return subscribe((state) => {
-      setGamesOpen((prev) => (prev === state.gamesOpen ? prev : state.gamesOpen));
-    });
   }, []);
 
   const layoutVersion = session?.layoutVersion;

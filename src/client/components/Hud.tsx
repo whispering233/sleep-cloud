@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
-
 import { hudViewOf, sameHudView } from '../hud-view';
 import type { HudView } from '../hud-view';
-import { getState, subscribe } from '../store';
+import { useStoreSlice } from '../use-store-slice';
 import { zoomShortLabel } from '../zoom';
 
 /**
@@ -10,15 +8,7 @@ import { zoomShortLabel } from '../zoom';
  * （视图本身是纯函数，见 `hud-view.ts`；顶部显示条与动作行共用这一份）。
  */
 export function useHudView(): HudView {
-  const [view, setView] = useState<HudView>(() => hudViewOf(getState()));
-
-  useEffect(() => {
-    const sync = (): void => setView((prev) => (sameHudView(prev, hudViewOf(getState())) ? prev : hudViewOf(getState())));
-    sync();
-    return subscribe(sync);
-  }, []);
-
-  return view;
+  return useStoreSlice(hudViewOf, sameHudView);
 }
 
 /**

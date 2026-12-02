@@ -12,17 +12,6 @@
 
 > 执行顺序按编号：T04 抽取列表原语（已让 `ActionRow` 过默认 lint 规则）；T05/T06 动 React 组件的内部结构（不改变渲染结果）；T07 只动 `app.css`。
 
-### T05 抽取 `useStoreSlice(select, equal)`
-- **目标**：6 个组件里手写的"`useState(() => viewOf(getState()))` + `subscribe` + 同值不换"收成一个 hook，`decor` / `readProgress` 这类"按引用比"的隐式契约变成有名字的参数。
-- **改动范围**：新增一个 hook 模块（`src/client/use-store-slice.ts`）、`App.tsx`、`components/{Hud,Toast,ConnectionBanner,ChatPanel}.tsx`、`hud-view.ts`（如需要）。不改任何组件渲染结果。
-- **依赖**：无
-- **验收**：
-  1. `npm test` 全绿（`hud.test.ts` / `store.test.ts` / `chat` 相关用例不许红）
-  2. 真实页面：HUD 的在线/空床/延迟/缩放随消息刷新；提示条出现与消失；连接条在断网时出现；聊天面板的私聊行与弱提示随状态变化
-  3. `npm run typecheck` 干净
-- **回滚**：`git revert <sha>`；无迁移
-- **参考**：`docs/design/60-interaction-shell.md` §2（状态住 store、DOM 焦点只是入口）
-
 ### T06 抽取 `FullScreenPage` + `useInitialFocus`
 - **目标**：四个整屏页（入场 / 说明 / 求签 / 游戏）共用一套"整屏壳 + `Esc` 退场 + 初始聚焦"的纪律；`Esc` 清单器与 `focus({preventScroll})` 各只剩一处。
 - **改动范围**：新增 `src/client/components/FullScreenPage.tsx`（或同目录模块）、`components/{EntryOverlay,AboutOverlay,LotOverlay,GamesOverlay}.tsx`、必要时补充 `src/client/tests/covered.test.ts` 的整屏页清单。**不许改各页的内容与焦点时机**（求签要等摇签结束才聚焦）。

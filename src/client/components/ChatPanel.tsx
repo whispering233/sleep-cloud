@@ -5,8 +5,9 @@ import { CHAT_MAX_LEN } from '../../shared/constants';
 import { bubbleHintOf } from '../bubble-fit';
 import { EMOTE_SHORTCUTS } from '../emotes';
 import { exitComposer, keepFocus } from '../focus';
-import { clearSelection, clearWhisperTargetLeft, getState, startReport, subscribe } from '../store';
+import { clearSelection, clearWhisperTargetLeft, startReport } from '../store';
 import type { ClientState } from '../store';
+import { useStoreSlice } from '../use-store-slice';
 import { sendChat, sendRise, sendSleep, sendWhisper } from '../ws';
 import { ActionRow } from './ActionRow';
 import { ConnectionBanner } from './ConnectionBanner';
@@ -93,17 +94,9 @@ const sameView = (a: PanelView, b: PanelView): boolean =>
 
 export function ChatPanel() {
   const panelRef = useRef<HTMLElement>(null);
-  const [view, setView] = useState<PanelView>(() => viewOf(getState()));
+  const view = useStoreSlice(viewOf, sameView);
   const [draft, setDraft] = useState('');
   const [emoteOpen, setEmoteOpen] = useState(false);
-
-  useEffect(() => {
-    setView(viewOf(getState()));
-    return subscribe((state) => {
-      const next = viewOf(state);
-      setView((prev) => (sameView(prev, next) ? prev : next));
-    });
-  }, []);
 
   // 两态布局只换网格行，而两块面板都是 shell 的子元素 → 状态写成 shell 上的属性，让选择器够得着。
   // 纯状态→属性，没有量高、没有位移（`docs/design/60-interaction-shell.md` §3）

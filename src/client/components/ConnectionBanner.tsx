@@ -9,6 +9,8 @@ import { PillButton } from './PillButton';
  * 断连的常驻提示条（`docs/ui/DESIGN.md` 的 `conn-banner`）：占 `chat-panel` 的**第一个子元素**位置
  * （占位、不浮层，所以可用视口自动扣掉它）、**不自动消失**、无入场动画、不抢焦点。
  * 自己订阅 store 的 `connection`——连接态不进 `ChatPanel` 的 `PanelView`（那道差分守卫只吃面板真用得上的字段）。
+ * 这一处**不用** `useStoreSlice`：它跟的不是一个切片，而是连接态的**跃迁**（进了 `connecting` 的时刻、
+ * 停住时那两条先后到达的消息），纯切片拿不到「上一次是什么」。
  * 停住（`halted`）之后只留下文案：重连与「尝试连接」都停了，恢复只有刷新页面。
  */
 export function ConnectionBanner() {
