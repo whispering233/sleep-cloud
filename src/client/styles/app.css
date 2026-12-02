@@ -31,6 +31,55 @@
 }
 
 @layer components {
+  /** `label` 档的字体与字号（按钮 / 提示行 / 表单标签共用） */
+  .hud-action,
+  .hud-menu, .gift-tray,
+  .gate-hint,
+  .conn-banner,
+  .whisper-target,
+  .feedback-note,
+  .feedback-meta,
+  .feedback-error,
+  .emote-item,
+  .action-primary,
+  .field-label,
+  .checkbox-row,
+  .form-error,
+  .about-heading,
+  .lot-level,
+  .lot-title,
+  .lot-good,
+  .toast-recoverable {
+    font-family: var(--font-label);
+    font-size: var(--text-label);
+  }
+
+  /** 一行 flex（居中、组内 `spacing.sm`）：这些容器共用同一组值 */
+  .hud-info,
+  .action-row-actions,
+  .hud-settings,
+  .gift-tray .hud-menu-action,
+  .gate-row,
+  .chat-composer,
+  .conn-banner,
+  .feedback-actions,
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  /** 一枚「描边容器」：1px `claimed` + `radius-md`（单边清零仍留在各自的块里） */
+  .hud-menu, .gift-tray,
+  .conn-banner,
+  .whisper-target,
+  .input-field,
+  .appearance-option,
+  .toast-recoverable {
+    border: 1px solid var(--color-claimed);
+    border-radius: var(--radius-md);
+  }
+
   /* ——— 布局骨架：世界铺满视口，界面只占边缘（视野中央留给大厅本身） ——— */
 
   /* 两态只有一份布局，只换行（`docs/design/60-interaction-shell.md` §3）：
@@ -114,10 +163,7 @@
   .hud-info {
     flex: 1 1 auto;
     min-width: 0;
-    display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-sm);
   }
 
   /* 动作行（`docs/ui/DESIGN.md` 的 `action-row` 行）：左 = 可点击组（组内 8px）、右 = 礼物与齿轮，
@@ -133,9 +179,6 @@
   /* 可点击组：不参与伸缩（宽度就是按钮的宽度） */
   .action-row-actions {
     flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
   }
 
   /* 界面里的数值（床号、在线人数、空床、延迟）用等宽：数字跳动时不推挤旁边的文字 */
@@ -158,8 +201,6 @@
     padding: 0 var(--spacing-md);
     color: var(--color-neutral);
     background-color: transparent;
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--tracking-label);
     border: 1px solid var(--color-claimed);
@@ -184,9 +225,6 @@
      组内 8px（`docs/ui/DESIGN.md` 的 `action-row` 行） */
   .hud-settings {
     flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
     margin-inline-start: auto;
   }
 
@@ -243,12 +281,8 @@
     padding: var(--spacing-sm);
     color: var(--color-neutral-muted);
     background-color: var(--color-secondary);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--tracking-label);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-md);
     /* 版本号是「读一眼」的字串，不是会跳的数值：不用等宽字体 */
     white-space: nowrap;
   }
@@ -282,12 +316,6 @@
 
   /* 礼物托盘里的胶囊改横排：图标 + 中文标签（`docs/ui/DESIGN.md` 的 `gift-tray` 行）。
      图标不伸缩：标签短，`nowrap` 能把整行装下，不需要另写换行规则 */
-  .gift-tray .hud-menu-action {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-  }
-
   .gift-tray .hud-icon-glyph {
     flex: none;
   }
@@ -311,12 +339,6 @@
 
   /* 门控行（`GO` 的床号输入 / 换床提示，两者互斥）：面板里的普通一行，不再需要负外边距与自绘底色。
      缩放档位选项已搬进齿轮浮层（`zoom-picker`），不占这一行 */
-  .gate-row {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-  }
-
   /* 浮层二级里选中那一项 = **实心 + 墨线**（与入场层形象选中同一套规矩，见 `.appearance-option-selected`）：
      实心底用 `primary`（与 `.appearance-option` 同源），多出来的 1px 墨线用内阴影凑，不动 1px 边框。
      缩放档位与装饰候选共用它：两者都是**单选**，所以「实心 + ✓」这套语言只属于它们
@@ -356,8 +378,6 @@
     flex: 1 1 auto;
     margin: 0;
     color: var(--color-neutral);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
   }
 
@@ -510,10 +530,7 @@
   /* 输入行 / 表情行合用的行容器：收起是 `输入框 + 😀 + 发送`，展开原地换成 `😀 + 5 个 emoji`。
      两态都 44px 一行、不换行，所以面板高度与可用视口不变（表情不再是独立的一行） */
   .chat-composer {
-    display: flex;
     flex-wrap: nowrap;
-    align-items: center;
-    gap: var(--spacing-sm);
   }
 
   /* 输入行上方的弱提示：草稿放不进气泡时出现（估算见 `src/client/bubble-fit.ts`，不抢眼） */
@@ -531,19 +548,12 @@
    * 所以**不能**照抄 `toast-recoverable` 的 `pointer-events: none`。
    */
   .conn-banner {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
     padding: var(--spacing-sm);
     color: var(--color-alert);
     background-color: var(--color-secondary);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--tracking-label);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-md);
   }
 
   .conn-banner-retry {
@@ -565,12 +575,8 @@
     padding: var(--spacing-xs);
     color: var(--color-neutral);
     background-color: var(--color-secondary);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--tracking-label);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-md);
   }
 
   .whisper-target-name {
@@ -630,8 +636,6 @@
   .feedback-note {
     margin: 0;
     color: var(--color-neutral-muted);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
   }
 
@@ -639,8 +643,6 @@
     display: flex;
     justify-content: flex-end;
     color: var(--color-neutral-muted);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
   }
 
@@ -663,17 +665,12 @@
   .feedback-error {
     margin: 0;
     color: var(--color-neutral);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     font-weight: 600;
   }
 
   .feedback-actions {
-    display: flex;
-    align-items: center;
     justify-content: flex-end;
-    gap: var(--spacing-sm);
   }
 
   /* 表情切换键：并入 `.hud-action`（`PillButton`），只留 min-width 与行尾定位。
@@ -691,8 +688,6 @@
     padding: 0;
     color: var(--color-neutral);
     background-color: transparent;
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     line-height: var(--text-label--line-height);
     border: 0;
   }
@@ -754,8 +749,6 @@
     font-size: var(--text-input);
     line-height: var(--text-input--line-height);
     letter-spacing: var(--tracking-input);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-md);
   }
 
   .input-field::placeholder {
@@ -783,8 +776,6 @@
     padding: 0 var(--spacing-md);
     color: var(--color-primary);
     background-color: var(--color-neutral);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     letter-spacing: var(--tracking-label);
     border: 0;
@@ -854,21 +845,14 @@
 
   .field-label {
     color: var(--color-neutral-muted);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     letter-spacing: var(--tracking-label);
   }
 
   /* 整行都是触摸目标（勾选框本身只有 20px） */
   .checkbox-row {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
     min-height: 44px;
     color: var(--color-neutral);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
   }
 
@@ -898,8 +882,6 @@
   .form-error {
     margin: 0;
     color: var(--color-alert);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
   }
 
@@ -915,8 +897,6 @@
   .about-heading {
     margin: 0;
     color: var(--color-neutral);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     letter-spacing: var(--tracking-label);
     line-height: var(--text-label--line-height);
@@ -1041,8 +1021,6 @@
     min-height: 44px;
     padding: var(--spacing-sm);
     background-color: var(--color-primary);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-md);
   }
 
   /* 选中读作 2px 墨线，但边框本身留在 1px：改成 2px 会把预览图挤动 1px。
@@ -1146,8 +1124,6 @@
   .lot-level {
     margin: 0;
     color: var(--color-neutral-muted);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     letter-spacing: var(--tracking-label);
   }
@@ -1156,8 +1132,6 @@
   .lot-title {
     margin: 0;
     color: var(--color-neutral);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     letter-spacing: var(--tracking-label);
     line-height: var(--text-label--line-height);
@@ -1185,8 +1159,6 @@
   .lot-good {
     margin: 0;
     color: var(--color-neutral-muted);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     letter-spacing: var(--tracking-label);
   }
 
@@ -1305,13 +1277,9 @@
     padding: var(--spacing-sm);
     color: var(--color-alert);
     background-color: var(--color-secondary);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
     font-weight: var(--font-weight-label);
     line-height: var(--text-label--line-height);
     letter-spacing: var(--tracking-label);
-    border: 1px solid var(--color-claimed);
-    border-radius: var(--radius-md);
     /* 提示条不是操作目标：挡住地面就会让「点一下走路」在几秒内失效 */
     pointer-events: none;
     animation: toast-recoverable-fade 4s ease-out both;
