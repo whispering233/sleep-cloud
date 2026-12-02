@@ -388,8 +388,6 @@
     background-color: var(--color-secondary);
     border: 1px solid var(--color-claimed);
     border-block-start: 0;
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
     border-end-start-radius: var(--radius-md);
     border-end-end-radius: var(--radius-md);
     opacity: 0;
@@ -1040,16 +1038,11 @@
     position: relative;
     display: grid;
     justify-items: center;
-    gap: var(--spacing-xs);
     min-height: 44px;
     padding: var(--spacing-sm);
-    color: var(--color-neutral-muted);
     background-color: var(--color-primary);
     border: 1px solid var(--color-claimed);
     border-radius: var(--radius-md);
-    font-family: var(--font-label);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
   }
 
   /* 选中读作 2px 墨线，但边框本身留在 1px：改成 2px 会把预览图挤动 1px。
