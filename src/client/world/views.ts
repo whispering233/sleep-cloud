@@ -630,7 +630,7 @@ function fitNameLine(nameText: Phaser.GameObjects.Text, name: string, suffix: st
 }
 
 /**
- * 我床头那一样装饰（`docs/design/80-reserve-decor.md` §2 / §2.4）：**只有我自己看得见**——不进 `people`、
+ * 我床头那一样装饰（`docs/design/80-reserve-decor.md` §2 / §2.4 / §2.5）：**只有我自己看得见**——不进 `people`、
  * 不广播，服务端不知道它存在。全场只有这一摊（我的那张床），所以不进对象池。
  *
  * 位置与深度由调用方给（世界坐标就是它自己的坐标，不套容器）：遮挡与小人同一条
@@ -659,7 +659,7 @@ export function createHeadDecorView(scene: Phaser.Scene): HeadDecorView {
   return { sprite, lit: undefined, skin: undefined };
 }
 
-/** 一帧的摆放：**底边中心**的世界坐标（素材锚点也是墨迹底边中心，火堆 / 南瓜就压在那条线上）、深度、亮灭、画哪一样。 */
+/** 一帧的摆放：**底边中心**的世界坐标（素材锚点也是墨迹底边中心，火堆 / 南瓜 / 树根就压在那条线上）、深度、亮灭、画哪一样。 */
 export interface HeadDecorPaint {
   x: number;
   y: number;
@@ -679,7 +679,7 @@ export function placeHeadDecor(view: HeadDecorView, paint: HeadDecorPaint): void
     view.sprite.play(skin.anim);
     return;
   }
-  // 熄灭 = 停动画 + 换成单帧，**不隐藏**：留下柴、灰与石圈 / 一颗不发光的老南瓜（「熄灭」是状态，不是消失）
+  // 熄灭 = 停动画 + 换成单帧，**不隐藏**：留下柴、灰与石圈 / 一颗不发光的老南瓜 / 一棵暗灯的树（「熄灭」是状态，不是消失）
   view.sprite.anims.stop();
   view.sprite.setTexture(SPRITES_KEY, outFrameOf(skin.group));
 }

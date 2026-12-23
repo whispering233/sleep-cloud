@@ -243,7 +243,7 @@ class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(COLORS.outside);
     this.resizeToHost();
     this.ensurePool();
-    // 床头的装饰只有一摊（我的床头，篝火 / 南瓜灯单选）：动画注册一次、Sprite 建一次，画不画 / 亮不亮由 `syncHeadDecor` 逐帧决定
+    // 床头的装饰只有一摊（我的床头，篝火 / 南瓜灯 / 圣诞树单选）：动画注册一次、Sprite 建一次，画不画 / 亮不亮由 `syncHeadDecor` 逐帧决定
     createHeadDecorAnims(this);
     this.headDecor = createHeadDecorView(this);
     // 猫同理：全场只有一只，六个动画注册一次，目标与动画由 `syncPet` 逐帧决定
@@ -403,27 +403,27 @@ class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * 我床头那一样装饰（篝火 / 南瓜灯，`docs/design/80-reserve-decor.md` §2 / §2.4）：**只有我自己看得见**——
+   * 我床头那一样装饰（篝火 / 南瓜灯 / 圣诞树，`docs/design/80-reserve-decor.md` §2 / §2.4 / §2.5）：**只有我自己看得见**——
    * 不进 `people`、不广播，服务端不知道它存在。不画的情形：床头块选了「无装饰」、没有我、没有床、
    * 那张床不在视野里（与床位同一套裁剪口径）。
    *
    * 「我躺的那张床」：在床上就是那张（`bedNo`），在厅里走时是我拥有的那张（`ownedBedNo`）——
-   * 换床必然先起身，所以搬过去的那一刻它本来就是熄灭的，不存在「火苗搬家」／「南瓜搬家」（§2.1）。
+   * 换床必然先起身，所以搬过去的那一刻它本来就是熄灭的，不存在「火苗搬家」／「南瓜搬家」／「树搬家」（§2.1 / §2.4 / §2.5）。
    *
    * 逐帧状态只住在这一层（场景字段 + 视图签名）：不写 store、不触发 React 重渲染（`AGENTS.md` 硬纪律 17）。
    */
   private syncHeadDecor(state: ClientState): void {
     const decor = this.headDecor;
     if (!decor) return;
-    // 「无装饰」= 整摊不画，它与「熄灭」（柴 / 石圈 / 不发光的老南瓜还在）不是一回事（§2.1 / §4.2）
+    // 「无装饰」= 整摊不画，它与「熄灭」（柴 / 石圈 / 不发光的老南瓜 / 暗灯的树还在）不是一回事（§2.1 / §4.2）
     if (state.decor.head === 'none') {
       hideHeadDecor(decor);
       return;
     }
     const me = state.me;
     const bedNo = me === undefined ? undefined : me.state === 'roaming' ? me.ownedBedNo : me.bedNo;
-    // 锚点 = 床头块的**底边中心**（素材锚点也是墨迹底边中心，火堆就压在那条线上）；
-    // 余量沿用床位那一级的 `CULL_MARGIN_PX`，所以「床画不画」与「火画不画」不会在边界上打架
+    // 锚点 = 床头块的**底边中心**（素材锚点也是墨迹底边中心，火堆 / 南瓜 / 树根就压在那条线上）；
+    // 余量沿用床位那一级的 `CULL_MARGIN_PX`，所以「床画不画」与「床头装饰画不画」不会在边界上打架
     const head = bedNo === undefined ? undefined : reserveBlockOf(bedNo, 'head');
     const view = this.viewRect();
     if (
