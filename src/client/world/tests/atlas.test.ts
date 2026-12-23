@@ -50,8 +50,8 @@ const askedLooks: BedLook[] = [
 const askedFrames = [...askedLooks.map((look) => look.frame), ...APPEARANCES.map((appearance) => personFrame(appearance))];
 
 /**
- * 猫、篝火与南瓜灯的帧：**一律从产物的 `animations` 段派生**（素材管线的白名单是 idle / walk / run / pat /
- * nuzzle / sleep / fire / pumpkin 八组，源在 `tools/art/masters/cat-all-sprites-atlas.json`）。
+ * 猫、篝火、南瓜灯与圣诞树的帧：**一律从产物的 `animations` 段派生**（素材管线的白名单是 idle / walk / run / pat /
+ * nuzzle / sleep / fire / pumpkin / christmas-tree 九组，源在 `tools/art/masters/cat-all-sprites-atlas.json`）。
  * 手抄一份帧表就会与产物脱节：动画少一帧只会在画面里变成空白。
  */
 const framesOf = (group: string): string[] => {
@@ -67,6 +67,7 @@ const outOf = (group: string): string => {
 const CAT_FRAMES = ['cat-idle', 'cat-walk', 'cat-run', 'cat-sleep', 'cat-pat', 'cat-nuzzle'].flatMap(framesOf);
 const FIRE_FRAMES = framesOf('fire');
 const PUMPKIN_FRAMES = framesOf('cat-pumpkin');
+const CHRISTMAS_TREE_FRAMES = framesOf('christmas-tree');
 const DECOR_FRAMES = atlas.animations.flatMap((anim) => (anim.out ? [...anim.frames, anim.out] : anim.frames));
 
 describe('图集与客户端的接口', () => {
@@ -151,7 +152,7 @@ describe('图集与客户端的接口', () => {
   });
 });
 
-describe('图集里的猫、篝火与南瓜灯（多色素材，两支映射）', () => {
+describe('图集里的猫、篝火、南瓜灯与圣诞树（多色素材，两支映射）', () => {
   it('产物 animations 与源母图逐组等价（组标识集合、帧名与顺序、帧率、循环、熄灭帧）', () => {
     const sourceOf = new Map(master.animations.map((anim) => [anim.frames.map((frame) => frame.name).join(' '), anim]));
     expect(atlas.animations.length).toBe(master.animations.length);
@@ -207,8 +208,10 @@ describe('图集里的猫、篝火与南瓜灯（多色素材，两支映射）'
       sizeOf(framesOf(group)[0]),
     );
     expect(new Set(standing).size).toBe(1);
-    // 熄灭帧与燃烧 / 点亮帧同框：切帧时柴堆、石圈与南瓜不能位移
-    for (const group of ['fire', 'cat-pumpkin']) expect(sizeOf(outOf(group))).toBe(sizeOf(framesOf(group)[0]));
+    // 熄灭帧与燃烧 / 点亮帧同框：切帧时柴堆、石圈、南瓜与树不能位移
+    for (const group of ['fire', 'cat-pumpkin', 'christmas-tree']) {
+      expect(sizeOf(outOf(group))).toBe(sizeOf(framesOf(group)[0]));
+    }
   });
 
   it('南瓜灯帧的世界宽度不超过床头块（56），否则会压到隔壁格', () => {
@@ -225,6 +228,16 @@ describe('图集里的猫、篝火与南瓜灯（多色素材，两支映射）'
       if (!frame) throw new Error(`图集里没有 ${name}`);
       expect(frame.frame.w * ART_SCALE, `${name} 宽`).toBeGreaterThanOrEqual(46);
       expect(frame.frame.w * ART_SCALE, `${name} 宽`).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it('圣诞树帧的世界宽度 ≤52、高度落在 56~62（向上溢出仍不碰上一行的床）', () => {
+    for (const name of [...CHRISTMAS_TREE_FRAMES, outOf('christmas-tree')]) {
+      const frame = atlas.frames[name];
+      if (!frame) throw new Error(`图集里没有 ${name}`);
+      expect(frame.frame.w * ART_SCALE, `${name} 宽`).toBeLessThanOrEqual(52);
+      expect(frame.frame.h * ART_SCALE, `${name} 高`).toBeGreaterThanOrEqual(56);
+      expect(frame.frame.h * ART_SCALE, `${name} 高`).toBeLessThanOrEqual(62);
     }
   });
 });

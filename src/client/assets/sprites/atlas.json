@@ -1303,6 +1303,174 @@
         "x": 0.5,
         "y": 1
       }
+    },
+    "christmas-tree-1": {
+      "frame": {
+        "x": 1,
+        "y": 3259,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "christmas-tree-2": {
+      "frame": {
+        "x": 98,
+        "y": 3259,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "christmas-tree-3": {
+      "frame": {
+        "x": 1,
+        "y": 3376,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "christmas-tree-4": {
+      "frame": {
+        "x": 98,
+        "y": 3376,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "christmas-tree-5": {
+      "frame": {
+        "x": 1,
+        "y": 3493,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "christmas-tree-6": {
+      "frame": {
+        "x": 98,
+        "y": 3493,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "christmas-tree-out": {
+      "frame": {
+        "x": 1,
+        "y": 3610,
+        "w": 96,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
     }
   },
   "animations": [
@@ -1407,6 +1575,20 @@
       "frameRate": 10,
       "loop": true,
       "out": "pumpkin-out"
+    },
+    {
+      "group": "christmas-tree",
+      "frames": [
+        "christmas-tree-1",
+        "christmas-tree-2",
+        "christmas-tree-3",
+        "christmas-tree-4",
+        "christmas-tree-5",
+        "christmas-tree-6"
+      ],
+      "frameRate": 6,
+      "loop": true,
+      "out": "christmas-tree-out"
     }
   ],
   "meta": {

@@ -13,8 +13,9 @@
  * 4. 产物是**提交物**（`src/client/assets/sprites/` 与 `src/client/styles/frames.css`），`npm run art` 重新生成；
  *    **不挂进 `npm run build`**。两个许可文件留在 `public/sprites/`（文档与 `AGENTS.md` 引用它）。
  *
- * 猫、篝火与南瓜灯走另一条路：它们是**自绘 SVG 一次性离线栅格化**
- * 的产物（去纸底 / 去注记 / 去虚线格框 → `sharp` density 72），帧坐标来自
+ * 猫、篝火、南瓜灯与圣诞树走另一条路：它们是**自绘 SVG 一次性离线栅格化**
+ * 的产物（去纸底 / 去注记 / 去虚线格框 → `sharp` density 72；圣诞树的 SVG 源
+ * `christmas-tree-sheet.svg` 随母图入库），帧坐标来自
  * `cat-all-sprites-atlas.json`。本脚本只读那几张 PNG，**不引入任何 SVG 依赖**。
  *
  * 色值只从 `docs/ui/DESIGN.md` 的 frontmatter 读（脚本里不写第二份）。
@@ -42,7 +43,7 @@ const CAT_LICENSE_OUT = join(LICENSE_OUT_DIR, 'LICENSE-cat-fire.txt');
 const ATLAS_WIDTH = 256;
 const GAP = 1;
 /**
- * 猫、篝火与南瓜灯只打这八组进图集（站着：idle / walk / run / pat / nuzzle；躺着：sleep；道具：fire / pumpkin）；
+ * 猫、篝火、南瓜灯与圣诞树只打这九组进图集（站着：idle / walk / run / pat / nuzzle；躺着：sleep；道具：fire / pumpkin / christmas-tree）；
  * 顺序 = 图集里帧的顺序。**帧名、母图、熄灭帧全取自 `cat-all-sprites-atlas.json`**：每组自带 `sheet`
  * （必填，没有默认），坐标就落在那张母图的空间里——新增素材不必重做已有那张。
  */
@@ -65,7 +66,7 @@ const VARIANTS = [
 /** 锚点：床贴图的墨迹左上角 = 格子左上角；小人贴图的墨迹底边中心 = 站立点。 */
 const BED_ANCHOR = { x: 0, y: 0 };
 const STAND_ANCHOR = { x: 0.5, y: 1 };
-/** 床头 / 床尾的装饰：墨迹底边中心（猫与小人的站立点同一条；篝火 = 火堆压地那条线，南瓜灯同）。 */
+/** 床头 / 床尾的装饰：墨迹底边中心（猫与小人的站立点同一条；篝火 = 火堆压地那条线，南瓜灯与圣诞树同）。 */
 const DECOR_ANCHOR = { x: 0.5, y: 1 };
 
 // ————————————————————————— 设计令牌（唯一来源：DESIGN.md frontmatter） —————————————————————————
@@ -267,7 +268,7 @@ function crop(image, rect) {
 
 /**
  * 多色素材的「两支映射」：只有**近白纸**与**近黑墨**两类像素被换成令牌，其余（橙火、光晕、
- * 腮粉、木、灰，以及它们之间的抗锯齿过渡）**原样保留**——否则猫、篝火与南瓜灯会被压成灰阶
+ * 腮粉、木、灰，以及它们之间的抗锯齿过渡）**原样保留**——否则猫、篝火、南瓜灯与圣诞树会被压成灰阶
  * （火就不像火、南瓜也不像南瓜）。
  *
  * 两支判据：`sat = (max−min)/max`（max 为 0 时按 0）、`lum = 0.299r+0.587g+0.114b`；
@@ -465,12 +466,13 @@ function main() {
   };
   // 打包顺序与并集裁框分组是**打包策略**（不是每帧数据），所以写在这里：
   // 站立的五组共用一框（idle ⇄ walk ⇄ run ⇄ 摸头 / 蹭手切换时身体不跳）；睡单独一框；
-  // 篝火 / 南瓜灯各含自己的熄灭帧，所以各一框（切亮灭时柴堆 / 南瓜不位移）。
+  // 篝火 / 南瓜灯 / 圣诞树各含自己的熄灭帧，所以各一框（切亮灭时柴堆 / 南瓜 / 树不位移）。
   const decorGroups = [
     ['idle', 'walk', 'run', 'pat', 'nuzzle'],
     ['sleep'],
     ['fire'],
     ['pumpkin'],
+    ['christmas-tree'],
   ].map((groupIds) => groupIds.flatMap(cellsOf));
   for (const cells of decorGroups) {
     const pieces = cells.map((cell) => ({ ...cell, piece: pieceOf(cell.master, cell.rect) }));
@@ -582,11 +584,13 @@ function main() {
   const catLicense = [
     '素材来源与用途：src/client/assets/sprites/atlas.png 里的猫（cat-idle-1…8、cat-walk-1…4、cat-run-1…4、cat-sleep-1…4、',
     'cat-pat-1…6、cat-nuzzle-1…6）、',
-    '篝火（fire-1…6、fire-out）与南瓜灯（cat-pumpkin-1…6、cat-pumpkin-out）都是 sleep-cloud 项目自绘的原创素材，与本仓库其余代码同为 MIT 许可',
-    '（原文见仓库根目录 LICENSE），用于世界层的床尾猫、床头篝火与床头南瓜灯。',
+    '篝火（fire-1…6、fire-out）、南瓜灯（cat-pumpkin-1…6、cat-pumpkin-out）与圣诞树（christmas-tree-1…6、christmas-tree-out）',
+    '都是 sleep-cloud 项目自绘的原创素材，与本仓库其余代码同为 MIT 许可',
+    '（原文见仓库根目录 LICENSE），用于世界层的床尾猫、床头篝火、床头南瓜灯与床头圣诞树。',
     '',
     '生成方式：先写成 SVG，再一次性离线栅格化为 PNG（去纸底 / 去注记 / 去格框，density 72）；',
-    '母图存于 tools/art/masters/（cat-sheet.png、cat-fire-out.png、cat-pumpkin.png、cat-pumpkin-out.png，帧坐标见 cat-all-sprites-atlas.json），',
+    '母图存于 tools/art/masters/（cat-sheet.png、cat-fire-out.png、cat-pumpkin.png、cat-pumpkin-out.png、christmas-tree-sheet.png，',
+    '帧坐标见 cat-all-sprites-atlas.json），其中圣诞树的 SVG 源 christmas-tree-sheet.svg 随母图一起入库；',
     '构建期脚本只读 PNG，不引入任何 SVG 依赖。',
     '',
   ].join('\n');
@@ -611,7 +615,7 @@ function main() {
   );
   console.log(`坐标：src/client/styles/frames.css（${CSS_FRAMES.length} 条规则）`);
   console.log(`许可：public/sprites/LICENSE-wheatcloudsleep.txt 在位（${license.length} 字节，MIT / © 2022 WheatBox）`);
-  console.log(`许可：public/sprites/LICENSE-cat-fire.txt 在位（猫 / 篝火 / 南瓜灯为项目自绘，MIT）`);
+  console.log(`许可：public/sprites/LICENSE-cat-fire.txt 在位（猫 / 篝火 / 南瓜灯 / 圣诞树为项目自绘，MIT）`);
 }
 
 main();

@@ -135,16 +135,17 @@ function registerAnim(scene: Phaser.Scene, group: string, animKey: string): void
 }
 
 /**
- * 床头块的两样装饰共用一套视图与一条亮灭判据（`docs/design/80-reserve-decor.md` §2 / §2.4）：
+ * 床头块的三样装饰共用一套视图与一条亮灭判据（`docs/design/80-reserve-decor.md` §2 / §2.4 / §2.5）：
  * 差别只有组标识与动画 key（帧率、循环、熄灭帧都来自产物）。动画 key 不带 `world-` 前缀：
  * 它是全局 `AnimationManager` 里的一支，与「组件名」不是同一类东西。
  */
-export type HeadDecorSkin = 'fire' | 'pumpkin';
+export type HeadDecorSkin = 'fire' | 'pumpkin' | 'christmas-tree';
 
 /** 偏好 id → 产物里的组标识 + 本文件内部的动画 key。 */
 const HEAD_DECOR_SKINS: Record<HeadDecorSkin, { anim: string; group: string }> = {
   fire: { anim: 'decor-fire', group: 'fire' },
   pumpkin: { anim: 'decor-pumpkin', group: 'cat-pumpkin' },
+  'christmas-tree': { anim: 'decor-christmas-tree', group: 'christmas-tree' },
 };
 
 export const COLORS = {
@@ -640,11 +641,11 @@ export interface HeadDecorView {
   readonly sprite: Phaser.GameObjects.Sprite;
   /** 上一次的亮灭（`undefined` = 还没画过）：不变就跳过换贴图与起停动画 */
   lit: boolean | undefined;
-  /** 上一次画的是哪一样（换装饰时强制重落位：两样的动画与熄灭帧都不同） */
+  /** 上一次画的是哪一样（换装饰时强制重落位：三样的动画与熄灭帧都不同） */
   skin: HeadDecorSkin | undefined;
 }
 
-/** 两样装饰的循环各自注册一次（`registerAnim` 自带「全局只注册一次」的守卫）。 */
+/** 三样装饰的循环各自注册一次（`registerAnim` 自带「全局只注册一次」的守卫）。 */
 export function createHeadDecorAnims(scene: Phaser.Scene): void {
   for (const skin of Object.values(HEAD_DECOR_SKINS)) registerAnim(scene, skin.group, skin.anim);
 }
